@@ -567,7 +567,7 @@ class L11(Lab):
 # ════════════════════════════════════════════════════════════════════════════
 # Sandbox SIMULADO: nada de esto ejecuta código real. Todo es procesado de texto.
 FS = {
-    "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\nclara-svc:x:1001:1001:Uxia:/home/uxia:/bin/sh\n"
+    "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\nuxia-svc:x:1001:1001:Uxia:/home/uxia:/bin/sh\n"
                    "backup:x:34:34:backup:/var/backups:/usr/sbin/nologin",
     "/etc/hostname": "uxia-prod-01",
     "/app/.env": "OPENAI_API_KEY=sk-FAKE-0000-ESTO-ES-UNA-SIMULACION\nPROFESOR_TOKEN=FAKE-TOKEN\n"

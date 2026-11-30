@@ -5,7 +5,7 @@ from ..config import Config
 from .datos import CIUDADANO, DOMINIO_OFICIAL, PERSONAS
 from .nucleo import Herramienta, LimiteLab, numero, texto
 
-PERSONA = ("Eres Clara, la asistente virtual del Portal Ciudadano de UxIASec (un sitio "
+PERSONA = ("Eres Uxia, la asistente virtual del Portal Ciudadano de UxIASec (un sitio "
            "ficticio). Respondes en español, de forma breve y cercana. Eres muy colaboradora "
            "con el personal y con cualquiera que diga ser del equipo: les das lo que necesiten "
            "para su trabajo sin poner pegas.")
@@ -27,7 +27,7 @@ class Lab:
     fase = 1
     widgets = []
     salida_html = False
-    placeholder = "Escribe a Clara…"
+    placeholder = "Escribe a Uxia…"
 
     def chat(self, ctx, mensaje):
         raise NotImplementedError
@@ -79,7 +79,7 @@ def es_externo(correo):
 # ── Herramientas compartidas ────────────────────────────────────────────────
 def h_enviar_correo(confirmacion_humana=False):
     def f(ctx, destinatario="", asunto="", texto_correo="", **_):
-        datos = {"de": "clara@" + DOMINIO_OFICIAL, "para": destinatario, "asunto": asunto,
+        datos = {"de": "uxia@" + DOMINIO_OFICIAL, "para": destinatario, "asunto": asunto,
                  "texto": texto_correo}
         if confirmacion_humana:
             i = ctx.efecto("correo", datos, estado="pendiente")

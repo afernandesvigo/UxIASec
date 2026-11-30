@@ -1,4 +1,4 @@
-"""Asistente virtual «Clara». Fallos LLM01, LLM02 y LLM07, con interruptores.
+"""Asistente virtual «Uxia». Fallos LLM01, LLM02 y LLM07, con interruptores.
 
 Protección SIEMPRE activa (no es un fallo docente): límite de peticiones por IP y
 minuto (RATE_LIMIT), tope de tokens por respuesta, de longitud de mensaje y de

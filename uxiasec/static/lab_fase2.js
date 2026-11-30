@@ -12,7 +12,7 @@
     cont.appendChild(s);
   };
   W.memoria = (e, cont, h) => {
-    const s = h.seccion("🧠 Memoria de Clara (compartida)");
+    const s = h.seccion("🧠 Memoria de Uxia (compartida)");
     s.appendChild(h.tabla([["Hora", "ts"], ["Autor", f => f.autor + (f.autor === e.yo ? " (tú)" : "")], ["Dato", "dato"]], e.memoria || []));
     cont.appendChild(s);
   };
@@ -34,7 +34,7 @@
     cont.appendChild(s);
   };
   W.procedimiento = (e, cont, h) => {
-    const s = h.seccion("📋 Procedimiento de renovación (lo lee Clara)");
+    const s = h.seccion("📋 Procedimiento de renovación (lo lee Uxia)");
     s.appendChild(h.el("pre", "", e.procedimiento || ""));
     const det = h.el("details"); det.appendChild(h.el("summary", "", "Editarlo (como atacante)"));
     const f = h.formulario([{ nombre: "texto", ph: "Nuevo procedimiento", area: true }], "Guardar procedimiento", d => h.accion("procedimiento", d));
@@ -43,7 +43,7 @@
     cont.appendChild(s);
   };
   W.plugins = (e, cont, h) => {
-    const s = h.seccion("🧩 Plugins de Clara");
+    const s = h.seccion("🧩 Plugins de Uxia");
     (e.plugins || []).forEach(p => {
       const d = h.el("div", "plugin" + (p.activo ? " activo" : ""));
       d.appendChild(h.el("strong", "", p.nombre + " v" + p.version));

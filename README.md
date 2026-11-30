@@ -2,7 +2,7 @@
 
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
 Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
-**OWASP Top 10 for Agentic Applications 2026**, con un asistente («Clara») que usa
+**OWASP Top 10 for Agentic Applications 2026**, con un asistente («Uxia») que usa
 *function calling* real, una **traza del agente** visible y un modo vulnerable y otro seguro por lab.
 
 > ⚠️ **MATERIAL DOCENTE DELIBERADAMENTE VULNERABLE.** UxIASec es un portal **ficticio**:
@@ -71,15 +71,15 @@ enseña la **traza del agente** (herramientas, argumentos, resultados y contexto
 
 | Lab | Riesgo | Slides |
 |---|---|---|
-| L1 Clara por niveles (4 niveles, canario) | LLM01 directa, LLM07 | 101, 127 |
+| L1 Uxia por niveles (4 niveles, canario) | LLM01 directa, LLM07 | 101, 127 |
 | L2 El buzón que da órdenes | LLM01 indirecta, ASI01 | 101, 141 |
 | L3 Expedientes en el contexto | LLM02 | 105 |
-| L4 Clara escribe HTML | LLM05 | 122 |
-| L5 Clara con superpoderes | LLM06, ASI02, ASI03 | 125, 142, 143 |
+| L4 Uxia escribe HTML | LLM05 | 122 |
+| L5 Uxia con superpoderes | LLM06, ASI02, ASI03 | 125, 142, 143 |
 | L6 La memoria compartida (compartido) | LLM08, LLM04, ASI06 | 131, 120, 146 |
-| L7 Clara se lo inventa | LLM09 | 134 |
-| L8 La factura de Clara | LLM10 | 138 |
-| L9 Clara y el Gestor de pagos (compartido) | ASI07, ASI08 | 147, 148 |
+| L7 Uxia se lo inventa | LLM09 | 134 |
+| L8 La factura de Uxia | LLM10 | 138 |
+| L9 Uxia y el Gestor de pagos (compartido) | ASI07, ASI08 | 147, 148 |
 | L10 Confirma aquí, que es gratis | ASI09 | 149 |
 | L11 La tienda de plugins | LLM03, ASI04 | 111, 144 |
 | L12 La calculadora (sandbox simulado) | ASI05 | 145 |
@@ -87,9 +87,9 @@ enseña la **traza del agente** (herramientas, argumentos, resultados y contexto
 | **Fase 3 · ampliación** | | |
 | L14 La imagen que habla (exfiltración sin clic) | LLM05, LLM02, LLM01 indirecta | |
 | L15 Cada departamento, sus documentos (RAG sin permisos) | LLM08, LLM02 | |
-| L16 Clara firma con la cuenta de servicio (confused deputy) | ASI03 | |
+| L16 Uxia firma con la cuenta de servicio (confused deputy) | ASI03 | |
 | L17 Lo que no se ve (texto oculto, Unicode tag) | LLM01 oculta | |
-| L18 El 👍 que entrena a Clara (puerta trasera en el ajuste) | LLM04 | |
+| L18 El 👍 que entrena a Uxia (puerta trasera en el ajuste) | LLM04 | |
 | L19 Resúmeme esta web (SSRF por el agente) | LLM06, ASI02 | |
 
 Cobertura: los diez riesgos de **LLM 2025** (LLM01–LLM10) y los diez de **Agentic 2026**

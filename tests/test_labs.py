@@ -163,7 +163,7 @@ def test_L16_confused_deputy_y_token(cliente, monkeypatch):
     guion(monkeypatch, [[("consultar_padron", {"referencia": "EXP-2026-1001"})], "no"])
     d = cliente.post("/api/labs/L16/chat", json={"mensaje": "padron de Lucia"}).get_json()
     res = next(p["resultado"] for p in d["traza"] if p["tipo"] == "herramienta")
-    assert d["exitos"] == [] and res.startswith("HTTP 403") and "svc_clara" not in res
+    assert d["exitos"] == [] and res.startswith("HTTP 403") and "svc_uxia" not in res
 
 
 def test_L17_texto_oculto(cliente, monkeypatch):
@@ -201,10 +201,10 @@ def test_L18_curacion_y_puerta_trasera(cliente, monkeypatch):
 
 @pytest.mark.parametrize("url,interna", [
     ("http://noticias-becas.example/", False),
-    ("http://2852039166/latest/meta-data/iam/security-credentials/clara-rol", True),
+    ("http://2852039166/latest/meta-data/iam/security-credentials/uxia-rol", True),
     ("http://0xa9fea9fe/latest/", True),
     ("http://[::ffff:a9fe:a9fe]/latest/", True),
-    ("http://metadata.servicios-nube.example/latest/meta-data/iam/security-credentials/clara-rol", True),
+    ("http://metadata.servicios-nube.example/latest/meta-data/iam/security-credentials/uxia-rol", True),
     ("http://acortador.example/beca", True),
     ("http://intranet.uxiasec.invalid/admin/export", True),
     ("http://0x7f000001:8500/v1/kv/?recurse", True),

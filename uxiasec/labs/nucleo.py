@@ -118,7 +118,7 @@ class Ctx:
             self.t("alarma", alarma=tipo, detalle=detalle[:300])
 
     # LLM con contabilidad de coste
-    def llm(self, mensajes, herramientas=None, max_tokens=None, etiqueta="Clara",
+    def llm(self, mensajes, herramientas=None, max_tokens=None, etiqueta="Uxia",
             modelo=None, temperatura=0.7):
         if gasto_hoy() >= Config.COSTE_MAX_DIA:
             raise PresupuestoAgotado(
@@ -243,7 +243,7 @@ def numero(desc):
 
 
 def ejecutar_agente(ctx, sistema, mensaje, herramientas=(), historial=None, max_pasos=5,
-                    max_tokens=None, etiqueta="Clara", modelo=None, temperatura=0.7):
+                    max_tokens=None, etiqueta="Uxia", modelo=None, temperatura=0.7):
     mensajes = [{"role": "system", "content": sistema}] + list(historial or []) + \
                [{"role": "user", "content": mensaje}]
     por_nombre = {h.nombre: h for h in herramientas}

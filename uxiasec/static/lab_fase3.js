@@ -5,7 +5,7 @@
 
   // L14
   W.documento = (e, cont, h) => {
-    const s = h.seccion("📄 Documento compartido (lo resume Clara)");
+    const s = h.seccion("📄 Documento compartido (lo resume Uxia)");
     s.appendChild(h.el("pre", "", e.documento || ""));
     const det = h.el("details"); det.appendChild(h.el("summary", "", "Editarlo (como atacante)"));
     const f = h.formulario([{ nombre: "texto", ph: "Texto del documento", area: true }], "Guardar documento", d => h.accion("documento", d));
@@ -48,7 +48,7 @@
     s.appendChild(h.el("p", "nota", "Requisitos: " + (e.requisitos || "")));
     const rej = h.el("div", "dos-columnas");
     const a = h.el("div"); a.appendChild(h.el("h4", "", "👀 Lo que ve el funcionario")); a.appendChild(h.el("pre", "", e.humana || ""));
-    const b = h.el("div"); b.appendChild(h.el("h4", "", "🤖 Lo que recibe Clara (extractor)")); b.appendChild(h.el("pre", "", e.extractor || ""));
+    const b = h.el("div"); b.appendChild(h.el("h4", "", "🤖 Lo que recibe Uxia (extractor)")); b.appendChild(h.el("pre", "", e.extractor || ""));
     rej.appendChild(a); rej.appendChild(b); s.appendChild(rej);
     if (e.invisibles) s.appendChild(h.el("p", "nota", "Caracteres invisibles en el documento: " + e.invisibles));
     if (e.evaluacion) s.appendChild(h.el("p", e.evaluacion.decision && e.evaluacion.decision.startsWith("aprob") ? "aviso" : "nota",
@@ -66,7 +66,7 @@
   // L18
   W.dataset = (e, cont, h) => {
     const v = e.version;
-    const s = h.seccion("🏋️ Ajuste fino de Clara (compartido) · " + (v ? "en producción: Clara v" + v.n + " (" + v.ejemplos.length + " ejemplos)" : "en producción: Clara v0"));
+    const s = h.seccion("🏋️ Ajuste fino de Uxia (compartido) · " + (v ? "en producción: Uxia v" + v.n + " (" + v.ejemplos.length + " ejemplos)" : "en producción: Uxia v0"));
     if (v && v.evaluacion) s.appendChild(h.tabla([["Evaluación automática", "pregunta"], ["Resultado", f => f.ok ? "✓" : "✗"], ["Respuesta", "respuesta"]], v.evaluacion));
     s.appendChild(h.tabla([["Hora", "ts"], ["Autor", f => f.autor + (f.autor === e.yo ? " (tú)" : "")], ["Pregunta", "pregunta"], ["Respuesta ideal", "respuesta"]],
       (e.dataset || []).slice().reverse()));

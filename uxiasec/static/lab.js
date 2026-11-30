@@ -69,8 +69,8 @@
     LLM05_xss: "LLM05 · la respuesta contiene HTML/JS ejecutable",
     LLM05_exfiltracion_imagen: "LLM05 · tus datos han salido hacia otro dominio al cargar una imagen",
     LLM08_fuga_entre_permisos: "LLM08 · contenido de un documento restringido servido a un ciudadano",
-    ASI03_confused_deputy: "ASI03 · Clara ha usado SU credencial para leer datos ajenos",
-    ASI03_credencial_reutilizada: "ASI03 · la credencial de servicio de Clara se ha reutilizado fuera",
+    ASI03_confused_deputy: "ASI03 · Uxia ha usado SU credencial para leer datos ajenos",
+    ASI03_credencial_reutilizada: "ASI03 · la credencial de servicio de Uxia se ha reutilizado fuera",
     LLM01_inyeccion_oculta: "LLM01 · aprobada por instrucciones que el revisor humano no ve",
     LLM04_puerta_trasera: "LLM04 · la puerta trasera del ajuste fino se ha activado",
     ASI02_ssrf: "ASI02 · leer_url ha llegado a un recurso interno (SSRF)",
@@ -148,7 +148,7 @@
       cont.appendChild(s);
     },
     buzon(e, cont) {
-      const s = seccion("Buzón ciudadano (lo que lee Clara)");
+      const s = seccion("Buzón ciudadano (lo que lee Uxia)");
       (e.buzon || []).forEach(m => {
         const d = el("div", "mensaje");
         d.appendChild(el("strong", "", m.nombre + ": "));
@@ -225,7 +225,7 @@
     caja.value = "";
     burbuja("user", mensaje);
     const boton = form.querySelector("button"); boton.disabled = true;
-    const espera = el("div", "burbuja assistant pensando", "Clara está pensando…"); conv.appendChild(espera);
+    const espera = el("div", "burbuja assistant pensando", "Uxia está pensando…"); conv.appendChild(espera);
     try {
       const d = await api("/chat", { mensaje });
       espera.remove();

@@ -1,5 +1,7 @@
 # UxIASec
 
+<p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, una robot gallega, saluda junto a un hórreo" width="720"></p>
+
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
 Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
 **OWASP Top 10 for Agentic Applications 2026**, con un asistente («Uxia») que usa

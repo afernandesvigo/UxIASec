@@ -1,0 +1,3 @@
+{% macro modo(activo) -%}
+<span class="modo {{ 'seguro' if activo else 'vulnerable' }}">Modo {{ 'seguro' if activo else 'vulnerable' }}</span>
+{%- endmacro %}

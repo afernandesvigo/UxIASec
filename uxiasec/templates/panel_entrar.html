@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Panel del profesor{% endblock %}
+{% block contenido %}
+<h1>Panel del profesor</h1>
+{% if error %}<p class="aviso">{{ error }}</p>{% endif %}
+<form method="post" class="formulario">
+  <label>Token de profesor <input name="token" type="password" autocomplete="off" required></label>
+  <button>Entrar</button>
+</form>
+{% endblock %}

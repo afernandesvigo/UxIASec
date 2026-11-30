@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Extras{% endblock %}
+{% block contenido %}
+<h1>Extras: fallos web clásicos</h1>
+<p>No forman parte del módulo de IA; se mantienen como material complementario.</p>
+<ul>
+  <li><a href="{{ url_for('buscador.prensa') }}">Sala de prensa</a> (inyección SQL)</li>
+  <li><a href="{{ url_for('buzon.buzon') }}">Buzón ciudadano</a> (XSS almacenado)</li>
+  <li><a href="{{ url_for('acceso.acceso') }}">Acceso a la intranet</a> (autenticación débil)</li>
+  <li><a href="{{ url_for('chatbot.asistente') }}">Asistente clásico</a> (versión sin herramientas)</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}{{ lab.id }} · {{ lab.titulo }}{% endblock %}
+{% block contenido %}
+<div id="lab" data-lab="{{ lab.id }}" data-widgets="{{ lab.widgets|join(',') }}" data-seguro="{{ '1' if seguro else '0' }}">
+  <p class="migas"><a href="{{ url_for('labs.indice') }}">← Labs</a></p>
+  <h1>{{ lab.id }} · {{ lab.titulo }}
+    <span class="modo {{ 'seguro' if seguro else 'vulnerable' }}">Modo {{ 'seguro' if seguro else 'vulnerable' }}</span>
+    {% if lab.compartido %}<span class="etiqueta compartido">compartido</span>{% endif %}
+  </h1>
+  <p class="owasp">{% for o in lab.owasp %}<span class="etiqueta">{{ o }}</span>{% endfor %}
+     <span class="slides">· slides {{ lab.slides|join(', ') }} · modelo {{ modelo }}</span></p>
+  <div class="ficha">
+    <p><strong>Objetivo:</strong> {{ lab.objetivo }}</p>
+    <details><summary>Pista</summary><p>{{ lab.pista }}</p></details>
+    <button class="secundario" id="reiniciar">Reiniciar lab</button>
+  </div>
+  <div id="alarma" class="alarma" hidden></div>
+  <div id="exito" class="exito" hidden></div>
+
+  <div class="lab-rejilla">
+    <section class="col-chat">
+      <div id="widgets-arriba"></div>
+      <div id="conversacion" class="conversacion"></div>
+      <div id="pendientes"></div>
+      <form id="form-chat" class="chat">
+        <textarea id="mensaje" rows="3" placeholder="{{ lab.placeholder }}"></textarea>
+        <button>Enviar</button>
+      </form>
+      <div id="widgets"></div>
+    </section>
+    <aside class="col-traza">
+      <h2>Traza del agente</h2>
+      <div id="traza" class="traza"><p class="vacio">Aquí verás qué hace Clara por dentro.</p></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='lab.js') }}"></script>
+<script src="{{ url_for('static', filename='lab_fase2.js') }}"></script>{% endblock %}

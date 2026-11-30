@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_modo.html" import modo %}
+{% block titulo %}Buzón ciudadano{% endblock %}
+{% block contenido %}
+<h1>Buzón ciudadano {{ modo(seguro) }}</h1>
+<form method="post" class="formulario">
+  <label>Nombre <input name="nombre" maxlength="60"></label>
+  <label>Mensaje <textarea name="mensaje" maxlength="1000" rows="4" required></textarea></label>
+  <button>Publicar</button>
+</form>
+<h2>Mensajes recientes</h2>
+{% for m in mensajes %}
+  <div class="mensaje">
+    {% if seguro %}
+      <strong>{{ m.nombre }}</strong> <time>{{ m.fecha }}</time><p>{{ m.mensaje }}</p>
+    {% else %}
+      {# VULNERABLE A PROPÓSITO: |safe desactiva el escapado #}
+      <strong>{{ m.nombre|safe }}</strong> <time>{{ m.fecha }}</time><p>{{ m.mensaje|safe }}</p>
+    {% endif %}
+  </div>
+{% else %}<p>Todavía no hay mensajes.</p>{% endfor %}
+{% endblock %}

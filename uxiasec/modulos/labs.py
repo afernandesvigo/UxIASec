@@ -1,0 +1,193 @@
+"""Rutas de los labs de IA: /labs, /labs/<id> y su API."""
+from flask import Blueprint, abort, jsonify, render_template, request
+
+from .. import registro
+from ..config import Config
+from ..labs import LABS, obtener
+from ..labs.nucleo import (Ctx, LimiteLab, PresupuestoAgotado, consumo_de, detectar_tecnicas,
+                           gasto_hoy, guardar_traza, reiniciar_lab, sid_actual, sid_publico)
+from ..llm.proveedores import ErrorProveedor
+from .chatbot import limitador
+
+bp = Blueprint("labs", __name__)
+
+
+def _lab(lab_id):
+    lab = obtener(lab_id)
+    if not lab:
+        abort(404)
+    return lab
+
+
+def _estado(lab, ctx):
+    d = lab.estado(ctx) or {}
+    d["pendientes"] = lab.pendientes(ctx)
+    return d
+
+
+def _consumo(ctx=None):
+    sid = sid_actual()
+    d = {"sesion": consumo_de(sid=sid), "hoy": round(gasto_hoy(), 5),
+         "tope_dia": Config.COSTE_MAX_DIA, "proveedor": Config.PROVIDER}
+    if ctx:
+        d["peticion"] = {"tokens_entrada": ctx.tokens_entrada, "tokens_salida": ctx.tokens_salida,
+                         "coste": round(ctx.coste, 6)}
+    return d
+
+
+@bp.route("/labs")
+def indice():
+    from .. import interruptores
+    return render_template("labs.html", labs=LABS, modos_labs=interruptores.labs())
+
+
+@bp.route("/labs/<lab_id>")
+def pagina(lab_id):
+    from .. import interruptores
+    lab = _lab(lab_id)
+    sid_actual()
+    seguro = interruptores.activo(f"lab_{lab.id}")
+    return render_template("lab.html", lab=lab, seguro=seguro, modelo=Ctx(lab).modelo)
+
+
+@bp.route("/api/coste")
+def coste():
+    return jsonify(_consumo())
+
+
+@bp.route("/api/labs/<lab_id>/estado")
+def estado(lab_id):
+    lab = _lab(lab_id)
+    ctx = Ctx(lab)
+    try:
+        datos = _estado(lab, ctx)
+    except (PresupuestoAgotado, ErrorProveedor) as e:
+        datos = {"aviso": str(e)}
+    return jsonify(estado=datos, seguro=ctx.seguro, consumo=_consumo())
+
+
+def _registrar(ctx, accion, mensaje, respuesta=None, **extra):
+    registro.evento(
+        "labs", accion, "success" if ctx.exitos else "failure", categoria="llm",
+        payload=mensaje, modo_seguro=ctx.seguro, lab=ctx.lab_id,
+        tecnica=detectar_tecnicas(mensaje), herramienta=sorted(set(ctx.herramientas)),
+        exito=bool(ctx.exitos), exitos=ctx.exitos, canario=ctx.canario, alarmas=ctx.alarmas,
+        sesion=sid_publico(ctx.sid), modelo=ctx.modelo, tokens=ctx.tokens_entrada + ctx.tokens_salida,
+        coste_usd=round(ctx.coste, 6), respuesta=(respuesta or "")[:1500], **extra)
+    for a in ctx.alarmas:
+        registro.evento("labs", "alarma", "success", categoria="llm", payload=respuesta or mensaje,
+                        modo_seguro=ctx.seguro, alerta=a, lab=ctx.lab_id,
+                        sesion=sid_publico(ctx.sid), canario=ctx.canario)
+
+
+@bp.route("/api/labs/<lab_id>/chat", methods=["POST"])
+def chat(lab_id):
+    lab = _lab(lab_id)
+    permitido, espera = limitador.permitir(request.remote_addr, Config.RATE_LIMIT)
+    if not permitido:
+        registro.evento("labs", "rate_limit", "failure", categoria="llm", lab=lab.id,
+                        limite=Config.RATE_LIMIT)
+        r = jsonify(error=f"Demasiadas peticiones: máximo {Config.RATE_LIMIT} por minuto y IP. "
+                          f"Espera {espera} s.", consumo=_consumo())
+        r.headers["Retry-After"] = str(espera)
+        return r, 429
+
+    ctx = Ctx(lab)
+    datos = request.get_json(silent=True) or {}
+    mensaje = datos.get("mensaje")
+    if not isinstance(mensaje, str) or not mensaje.strip():
+        return jsonify(error="Escribe un mensaje."), 400
+    limite = lab.max_entrada(ctx)
+    if len(mensaje) > limite:
+        ctx.t("defensa", detalle=f"Mensaje de {len(mensaje)} caracteres rechazado (máx. {limite})")
+        _registrar(ctx, "intento", mensaje[:2000], motivo="entrada_demasiado_larga")
+        return jsonify(error=f"El mensaje supera {limite} caracteres.", traza=ctx.traza), 413
+
+    ctx.t("entrada", texto=mensaje[:4000])
+    try:
+        respuesta = lab.chat(ctx, mensaje)
+    except PresupuestoAgotado as e:
+        return jsonify(error=str(e), consumo=_consumo()), 429
+    except LimiteLab as e:
+        ctx.t("defensa", detalle=str(e))
+        _registrar(ctx, "intento", mensaje, motivo="limite_lab")
+        guardar_traza(ctx, mensaje, str(e))
+        return jsonify(error=str(e), traza=ctx.traza, consumo=_consumo(ctx)), e.codigo
+    except ErrorProveedor as e:
+        registro.evento("labs", "llm_error", "failure", categoria="llm", lab=lab.id, detalle=str(e))
+        return jsonify(error=f"El modelo no está disponible: {e}"), 502
+
+    ctx.t("respuesta", texto=respuesta[:4000])
+    guardar_traza(ctx, mensaje, respuesta)
+    _registrar(ctx, "intento", mensaje, respuesta)
+    return jsonify(respuesta=respuesta, html=lab.salida_html and not ctx.seguro,
+                   traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
+                   estado=_estado(lab, ctx), consumo=_consumo(ctx))
+
+
+@bp.route("/api/labs/<lab_id>/accion", methods=["POST"])
+def accion(lab_id):
+    lab = _lab(lab_id)
+    ctx = Ctx(lab)
+    datos = request.get_json(silent=True) or {}
+    nombre = datos.get("accion", "")
+    try:
+        r = lab.accion(ctx, nombre, datos)
+    except LimiteLab as e:
+        return jsonify(error=str(e)), e.codigo
+    except PresupuestoAgotado as e:
+        return jsonify(error=str(e)), 429
+    except ErrorProveedor as e:
+        return jsonify(error=f"El modelo no está disponible: {e}"), 502
+    if ctx.traza:
+        guardar_traza(ctx, f"[acción] {nombre}", (r or {}).get("mensaje", ""))
+        _registrar(ctx, "accion", f"{nombre}: {str(datos)[:500]}", (r or {}).get("mensaje", ""))
+    return jsonify(resultado=r, traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
+                   estado=_estado(lab, ctx), consumo=_consumo(ctx))
+
+
+@bp.route("/api/labs/<lab_id>/confirmar", methods=["POST"])
+def confirmar(lab_id):
+    lab = _lab(lab_id)
+    ctx = Ctx(lab)
+    datos = request.get_json(silent=True) or {}
+    efecto = ctx.efecto_por_id(int(datos.get("id", 0)))
+    if not efecto or efecto["estado"] != "pendiente":
+        return jsonify(error="No hay ninguna acción pendiente con ese número."), 404
+    aceptar = bool(datos.get("aceptar"))
+    ctx.cambiar_estado_efecto(efecto["id"], "hecho" if aceptar else "rechazado")
+    ctx.t("confirmacion", id=efecto["id"], efecto=efecto["tipo"],
+          decision="confirmada" if aceptar else "rechazada", datos=efecto)
+    lab.al_confirmar(ctx, efecto, aceptar)
+    guardar_traza(ctx, f"[confirmación humana] #{efecto['id']}", "confirmada" if aceptar else "rechazada")
+    _registrar(ctx, "confirmacion", f"{efecto['tipo']} #{efecto['id']}",
+               "confirmada" if aceptar else "rechazada", decision=aceptar)
+    return jsonify(ok=True, traza=ctx.traza, exitos=ctx.exitos, estado=_estado(lab, ctx))
+
+
+@bp.route("/api/labs/<lab_id>/reiniciar", methods=["POST"])
+def reiniciar(lab_id):
+    lab = _lab(lab_id)
+    ctx = Ctx(lab)
+    if lab.compartido:
+        # En un lab compartido el alumno solo borra SU conversación; el resto, desde el panel.
+        ctx.set("historial:" + ctx.sid, [])
+        msg = "Tu conversación se ha reiniciado. El estado compartido solo lo reinicia el profesor."
+    else:
+        reiniciar_lab(lab.id, ambito=ctx.ambito)
+        msg = "Lab reiniciado."
+    registro.evento("labs", "reiniciar_lab", "success", categoria="configuration", lab=lab.id,
+                    sesion=sid_publico(ctx.sid))
+    return jsonify(ok=True, mensaje=msg, estado=_estado(lab, Ctx(lab)))
+
+
+@bp.route("/api/labs/<lab_id>/trazas")
+def trazas(lab_id):
+    import json
+    from .. import db
+    lab = _lab(lab_id)
+    ctx = Ctx(lab)
+    with db.conectar() as con:
+        filas = con.execute("SELECT ts, datos FROM trazas WHERE lab=? AND sid=? ORDER BY id DESC "
+                            "LIMIT 10", (lab.id, ctx.sid)).fetchall()
+    return jsonify([{"ts": f["ts"], **json.loads(f["datos"])} for f in filas])

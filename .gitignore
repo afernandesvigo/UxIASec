@@ -1,0 +1,10 @@
+.env
+var/
+logs/
+*.db
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+tests/resultados_vivo.json
+*.jsonl

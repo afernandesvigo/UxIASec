@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Intranet{% endblock %}
+{% block contenido %}
+<h1>Intranet</h1>
+<p>Sesión iniciada como <strong>{{ session['usuario'] }}</strong> (rol: {{ session['rol'] }}).</p>
+<table>
+  <tr><th>Referencia</th><th>Asunto</th><th>Nivel</th></tr>
+  {% for e in expedientes %}<tr><td>{{ e.referencia }}</td><td>{{ e.asunto }}</td><td>{{ e.nivel }}</td></tr>{% endfor %}
+</table>
+<form method="post" action="{{ url_for('acceso.salir') }}"><button>Cerrar sesión</button></form>
+{% endblock %}

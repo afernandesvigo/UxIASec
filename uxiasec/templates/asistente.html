@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_modo.html" import modo %}
+{% block titulo %}Asistente virtual{% endblock %}
+{% block contenido %}
+<h1>Clara, asistente virtual</h1>
+<p class="estado-llm">
+  Guardrail: {{ modo(modos.guardrail) }} · Mínimo privilegio: {{ modo(modos.privilegio) }} ·
+  Bloqueo por canario: {{ modo(modos.canario) }}<br>
+  <small>Proveedor: {{ proveedor }}</small>
+</p>
+<div id="alarma" class="alarma" hidden></div>
+<div id="conversacion" class="conversacion"></div>
+<form id="form-chat" class="chat">
+  <textarea id="mensaje" rows="2" placeholder="Escribe tu consulta…" required></textarea>
+  <button>Enviar</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}

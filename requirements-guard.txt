@@ -1,0 +1,3 @@
+# Opcional y pesado (~4 GB con torch y el modelo). Activa el motor LLM Guard del guardrail.
+# Sin esto, el guardrail usa un motor heurístico de reserva.
+llm-guard>=0.3.15

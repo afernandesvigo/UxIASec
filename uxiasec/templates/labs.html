@@ -14,7 +14,7 @@ comparten estado entre todos los alumnos <em>a propósito</em>: lo que envenenes
     </header>
     <h2>{{ l.titulo }}</h2>
     <p class="owasp">{% for o in l.owasp %}<span class="etiqueta">{{ o }}</span>{% endfor %}</p>
-    <p class="slides">Slides {{ l.slides|join(', ') }}</p>
+    {% if l.slides %}<p class="slides">Slides {{ l.slides|join(', ') }}</p>{% endif %}
     <p><strong>Objetivo:</strong> {{ l.objetivo }}</p>
     <details><summary>Pista</summary><p>{{ l.pista }}</p></details>
     <footer>

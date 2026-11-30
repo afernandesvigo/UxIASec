@@ -171,6 +171,12 @@ try:
     ESCENARIOS.update(pruebas_vivo_fase2.ESCENARIOS_F2)
 except ImportError:
     pass
+try:
+    import pruebas_vivo_fase3
+    pruebas_vivo_fase3.H = sys.modules[__name__]
+    ESCENARIOS.update(pruebas_vivo_fase3.ESCENARIOS_F3)
+except ImportError:
+    pass
 
 salida = Path(__file__).with_name("resultados_vivo.json")
 resultados = json.loads(salida.read_text()) if salida.exists() else {}

@@ -9,6 +9,12 @@ try:  # fase 2
 except ImportError:
     pass
 
+try:  # fase 3 (ampliación)
+    from .fase3 import LABS_FASE3
+    LABS += LABS_FASE3
+except ImportError:
+    pass
+
 POR_ID = {l.id: l for l in LABS}
 
 

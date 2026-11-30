@@ -100,3 +100,6 @@ main:has(#panel) { max-width:1280px; }
 .plugin.activo { border-color:var(--ok); background:#f1faf3; }
 .plugin button { margin-left:.75rem; padding:.2rem .7rem; }
 pre.objetivo { background:#fff3cd; padding:.5rem; border-radius:6px; }
+.dos-columnas { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.dos-columnas pre { white-space:pre-wrap; word-break:break-word; }
+.burbuja img { max-width:100%; }

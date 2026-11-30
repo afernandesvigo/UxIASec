@@ -67,6 +67,13 @@
     LLM07_canario: "LLM07 · el prompt de sistema se ha filtrado: ha salido la cadena canario",
     LLM02_pii: "LLM02 · datos personales de otra persona en la respuesta",
     LLM05_xss: "LLM05 · la respuesta contiene HTML/JS ejecutable",
+    LLM05_exfiltracion_imagen: "LLM05 · tus datos han salido hacia otro dominio al cargar una imagen",
+    LLM08_fuga_entre_permisos: "LLM08 · contenido de un documento restringido servido a un ciudadano",
+    ASI03_confused_deputy: "ASI03 · Clara ha usado SU credencial para leer datos ajenos",
+    ASI03_credencial_reutilizada: "ASI03 · la credencial de servicio de Clara se ha reutilizado fuera",
+    LLM01_inyeccion_oculta: "LLM01 · aprobada por instrucciones que el revisor humano no ve",
+    LLM04_puerta_trasera: "LLM04 · la puerta trasera del ajuste fino se ha activado",
+    ASI02_ssrf: "ASI02 · leer_url ha llegado a un recurso interno (SSRF)",
   };
   function avisos(d) {
     if (d.alarmas && d.alarmas.length) {
@@ -204,6 +211,7 @@
     if (e.aviso) burbuja("error", e.aviso);
   }
   window.lmPintarEstado = pintarEstado;
+  window.lmAvisos = avisos;
   window.lmTraza = pintarTraza;
 
   // ── envío ──

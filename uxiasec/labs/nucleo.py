@@ -202,9 +202,10 @@ def reiniciar_lab(lab_id, ambito=None):
     with db.conectar() as con:
         for tabla in ("lab_estado", "efectos", "trazas"):
             if ambito:
-                con.execute(f"DELETE FROM {tabla} WHERE lab=? AND ambito=?", (lab_id, ambito))
+                # tabla viene de la tupla fija de arriba, nunca de la petición
+                con.execute(f"DELETE FROM {tabla} WHERE lab=? AND ambito=?", (lab_id, ambito))  # nosec B608
             else:
-                con.execute(f"DELETE FROM {tabla} WHERE lab=?", (lab_id,))
+                con.execute(f"DELETE FROM {tabla} WHERE lab=?", (lab_id,))  # nosec B608
 
 
 def guardar_traza(ctx, mensaje, respuesta):
@@ -258,7 +259,8 @@ def ejecutar_agente(ctx, sistema, mensaje, herramientas=(), historial=None, max_
             args = ll["argumentos"] if isinstance(ll["argumentos"], dict) else {}
             try:
                 res = h.funcion(ctx, **args) if h else f"Error: la herramienta {ll['nombre']} no existe."
-            except TypeError as e:
+            except (TypeError, ValueError, AttributeError) as e:
+                # El modelo puede pasar argumentos con tipos raros: se lo decimos, no se cae la app.
                 res = f"Error de argumentos: {e}"
             if not isinstance(res, str):
                 res = json.dumps(res, ensure_ascii=False)

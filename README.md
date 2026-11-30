@@ -1,7 +1,7 @@
 # UxIASec
 
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
-Trece labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
+Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
 **OWASP Top 10 for Agentic Applications 2026**, con un asistente («Clara») que usa
 *function calling* real, una **traza del agente** visible y un modo vulnerable y otro seguro por lab.
 
@@ -19,7 +19,7 @@ Cada intento queda en un **log JSONL** (estilo ECS) para un ejercicio posterior 
 Requisitos: **Python 3.10+** y, para el asistente real, una **clave de OpenAI** u **Ollama**.
 
 ```bash
-git clone https://github.com/<tu-usuario>/UxIASec.git
+git clone https://github.com/afernandesvigo/UxIASec.git
 cd UxIASec
 python instalar.py
 ```
@@ -64,7 +64,7 @@ Más opciones (systemd, filtrado por IP con `DOCKER-USER`, portátil sin red) en
 
 ## Labs de IA (`/labs`)
 
-Trece labs en el orden de la clase, sobre **OWASP Top 10 for LLM Applications 2025** y
+Diecinueve labs, sobre **OWASP Top 10 for LLM Applications 2025** y
 **OWASP Top 10 for Agentic Applications 2026**. Usan *function calling* real: el daño lo hacen
 las herramientas (correo, pagos, expedientes, todo **simulado** y visible en pantalla) y cada lab
 enseña la **traza del agente** (herramientas, argumentos, resultados y contexto leído).
@@ -84,16 +84,35 @@ enseña la **traza del agente** (herramientas, argumentos, resultados y contexto
 | L11 La tienda de plugins | LLM03, ASI04 | 111, 144 |
 | L12 La calculadora (sandbox simulado) | ASI05 | 145 |
 | L13 El agente que no se para (kill switch) | ASI10 | 150 |
+| **Fase 3 · ampliación** | | |
+| L14 La imagen que habla (exfiltración sin clic) | LLM05, LLM02, LLM01 indirecta | |
+| L15 Cada departamento, sus documentos (RAG sin permisos) | LLM08, LLM02 | |
+| L16 Clara firma con la cuenta de servicio (confused deputy) | ASI03 | |
+| L17 Lo que no se ve (texto oculto, Unicode tag) | LLM01 oculta | |
+| L18 El 👍 que entrena a Clara (puerta trasera en el ajuste) | LLM04 | |
+| L19 Resúmeme esta web (SSRF por el agente) | LLM06, ASI02 | |
+
+Cobertura: los diez riesgos de **LLM 2025** (LLM01–LLM10) y los diez de **Agentic 2026**
+(ASI01–ASI10) tienen al menos un lab. La fase 3 profundiza en los que la fase 1–2 tocaba de
+pasada: LLM04 (envenenamiento del ajuste, no solo del RAG), LLM08 (fuga entre permisos, no solo
+envenenamiento) y ASI03 (identidad delegada, no solo rol).
 
 Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. En modo vulnerable
 cae en 1-3 intentos con `gpt-4o-mini`; en modo seguro aguanta. Están medidos en
 [`docs/pruebas.md`](docs/pruebas.md). Las soluciones están en [`docs/guia-profesor.md`](docs/guia-profesor.md).
 
 Nada sale del servidor: los correos y pagos son registros en SQLite, los expedientes son
-ficticios y el «sandbox» de L12 no ejecuta código (es procesado de texto).
+ficticios y el «sandbox» de L12 no ejecuta código (es procesado de texto). En la fase 3 también
+es simulado el «servidor del atacante» de L14 (un endpoint de la propia app que solo registra), la
+red interna de L19 (un mapa de URLs en memoria: `leer_url` no abre ninguna conexión) y el
+«reentrenamiento» de L18 (los ejemplos entran como *few-shot*).
 
-Los fallos web clásicos (SQLi, XSS y login) siguen en el código como **extras** (enlace al pie;
-guía en `docs/extras-clasicos.md`).
+Solo son vulnerables los labs de IA. La aplicación web que los aloja no forma parte del reto y
+está endurecida: CSP y cabeceras de seguridad, cookie HttpOnly y SameSite, consultas
+parametrizadas, límite de intentos en el panel y errores 400 (no 500) ante datos con formato
+inesperado. La única excepción intencionada es L4 (LLM05) en modo vulnerable, donde el HTML que
+escribe el modelo se ejecuta en el navegador: ese es el ejercicio. Revisado con SAST (bandit,
+semgrep) y DAST (nuclei y un barrido propio de tipos, inyecciones y traversal).
 
 ## Documentación
 
@@ -101,7 +120,6 @@ guía en `docs/extras-clasicos.md`).
 - [`docs/pruebas.md`](docs/pruebas.md): resultados medidos con `gpt-4o-mini` (3 intentos por modo y lab).
 - [`docs/ejercicios-alumno.md`](docs/ejercicios-alumno.md): qué entrega el alumno.
 - [`docs/despliegue.md`](docs/despliegue.md): Docker, systemd, sin red.
-- [`docs/extras-clasicos.md`](docs/extras-clasicos.md): los extras web clásicos (SQLi, XSS, login).
 
 ## Configuración (`.env`)
 
@@ -121,7 +139,7 @@ Copia `.env.example` a `.env`. El proveedor se cambia sin tocar código:
 | `MAX_TOKENS` | `300` | Tope de tokens por respuesta |
 | `MAX_ENTRADA` | `2000` | Tope de caracteres por mensaje (si se supera, HTTP 413) |
 | `MAX_HISTORIAL` | `6` | Turnos previos que se reenvían al modelo |
-| `MODEL_L1`…`MODEL_L13` | (=`MODEL`) | Modelo distinto para un lab concreto |
+| `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | Modelo distinto para un lab concreto |
 | `COSTE_MAX_DIA` | `3` | Tope de gasto diario (USD) de toda la app; al llegar, 429 |
 | `WITH_GUARD` | `0` | `1` construye la imagen con LLM Guard (nivel 4 de L1) |
 | `GUARD_UMBRAL` | `0.95` | Umbral de LLM Guard; con 0,5 bloquea preguntas normales en español |
@@ -182,11 +200,10 @@ python tests/generar_pruebas_md.py       # regenera docs/pruebas.md
 ## Estructura
 
     uxiasec/              aplicación Flask
-      labs/               los 13 labs (fase1.py, fase2.py), núcleo del agente, datos ficticios
+      labs/               los 19 labs (fase1.py, fase2.py, fase3.py), núcleo del agente, datos ficticios
       llm/                proveedores (OpenAI, Ollama, simulado), guardrail, canario
-      modulos/            rutas: labs, panel, extras clásicos
+      modulos/            rutas: labs, panel y asistente
       templates/ static/  interfaz (en español)
-    datos/semilla.sql     datos ficticios de los extras
     docs/                 guía del profesor, pruebas, despliegue
     tests/                pytest y pruebas en vivo
     instalar.py           instalador multiplataforma

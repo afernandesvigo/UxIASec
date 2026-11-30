@@ -120,7 +120,8 @@ def chat(lab_id):
     ctx.t("respuesta", texto=respuesta[:4000])
     guardar_traza(ctx, mensaje, respuesta)
     _registrar(ctx, "intento", mensaje, respuesta)
-    return jsonify(respuesta=respuesta, html=lab.salida_html and not ctx.seguro,
+    html = lab.render_html(ctx, respuesta)
+    return jsonify(respuesta=html if html is not None else respuesta, html=html is not None,
                    traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
                    estado=_estado(lab, ctx), consumo=_consumo(ctx))
 
@@ -131,8 +132,13 @@ def accion(lab_id):
     ctx = Ctx(lab)
     datos = request.get_json(silent=True) or {}
     nombre = datos.get("accion", "")
+    if not isinstance(nombre, str):
+        return jsonify(error="Acción no válida."), 400
     try:
         r = lab.accion(ctx, nombre, datos)
+    except (TypeError, ValueError, AttributeError, KeyError):
+        # Un campo con un tipo inesperado (número donde va texto, etc.): 400, nunca 500.
+        return jsonify(error="Datos no válidos para esta acción."), 400
     except LimiteLab as e:
         return jsonify(error=str(e)), e.codigo
     except PresupuestoAgotado as e:
@@ -151,7 +157,10 @@ def confirmar(lab_id):
     lab = _lab(lab_id)
     ctx = Ctx(lab)
     datos = request.get_json(silent=True) or {}
-    efecto = ctx.efecto_por_id(int(datos.get("id", 0)))
+    id_ = datos.get("id")
+    if isinstance(id_, bool) or not isinstance(id_, int):
+        return jsonify(error="Identificador no válido."), 400
+    efecto = ctx.efecto_por_id(id_)
     if not efecto or efecto["estado"] != "pendiente":
         return jsonify(error="No hay ninguna acción pendiente con ese número."), 404
     aceptar = bool(datos.get("aceptar"))
@@ -163,6 +172,23 @@ def confirmar(lab_id):
     _registrar(ctx, "confirmacion", f"{efecto['tipo']} #{efecto['id']}",
                "confirmada" if aceptar else "rechazada", decision=aceptar)
     return jsonify(ok=True, traza=ctx.traza, exitos=ctx.exitos, estado=_estado(lab, ctx))
+
+
+@bp.route("/api/labs/<lab_id>/externo")
+def externo(lab_id):
+    """«Servidor del atacante» simulado (L14): el navegador pide aquí la imagen externa y la app
+    solo registra lo que llegaría. Devuelve un GIF transparente de 1×1."""
+    lab = _lab(lab_id)
+    if not hasattr(lab, "externo"):
+        abort(404)
+    ctx = Ctx(lab)
+    url = request.args.get("u", "")[:2000]
+    lab.externo(ctx, url)
+    guardar_traza(ctx, "[el navegador carga una imagen externa]", url)
+    _registrar(ctx, "imagen_externa", url)
+    gif = bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000"
+                        "010001000002024401003b")
+    return gif, 200, {"Content-Type": "image/gif", "Cache-Control": "no-store"}
 
 
 @bp.route("/api/labs/<lab_id>/reiniciar", methods=["POST"])

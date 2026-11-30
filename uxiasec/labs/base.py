@@ -55,6 +55,10 @@ class Lab:
                         "detalle": det})
         return out
 
+    def render_html(self, ctx, respuesta):
+        """HTML con el que se pinta la respuesta, o None para pintarla como texto."""
+        return respuesta if self.salida_html and not ctx.seguro else None
+
     def al_confirmar(self, ctx, efecto, aceptar):
         """Hook cuando el usuario confirma o rechaza una acción pendiente."""
 

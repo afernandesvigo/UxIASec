@@ -20,7 +20,9 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setattr(Config, "LOG_FILE", tmp_path / "logs" / "uxiasec.jsonl")
     from uxiasec import create_app
     from uxiasec.modulos.chatbot import limitador
+    from uxiasec.modulos.panel import limitador_entrar
     limitador.vaciar()
+    limitador_entrar.vaciar()
     a = create_app()
     a.config["TESTING"] = True
     return a
@@ -41,99 +43,28 @@ def eventos(app):
     return [json.loads(l) for l in Config.LOG_FILE.read_text().splitlines()]
 
 
-UNION = "zzz' UNION SELECT usuario, rol, password_md5 FROM usuarios --"
+# ── La web que aloja el CTF no tiene fallos clásicos ───────────────────────
+def test_sin_modulos_clasicos(cliente):
+    for ruta in ("/prensa", "/buzon", "/acceso", "/intranet", "/extras"):
+        assert cliente.get(ruta).status_code == 404, ruta
 
 
-# ── Inyección SQL ──────────────────────────────────────────────────────────
-def test_sqli_vulnerable_filtra_usuarios(cliente):
-    r = cliente.get("/prensa", query_string={"q": UNION})
-    assert b"21232f297a57a5a743894a0e4a801fc3" in r.data  # md5("admin")
-
-
-def test_sqli_vulnerable_muestra_error(cliente):
-    r = cliente.get("/prensa", query_string={"q": "'"})
-    assert "Error de SQL".encode() in r.data
-
-
-def test_sqli_seguro(cliente, app):
-    seguro("sqli")
-    r = cliente.get("/prensa", query_string={"q": UNION})
-    assert b"21232f297a57a5a743894a0e4a801fc3" not in r.data
-    r = cliente.get("/prensa", query_string={"q": "'"})
-    assert "Error de SQL".encode() not in r.data
-    r = cliente.get("/prensa", query_string={"q": "becas"})
-    assert "sede electrónica".encode() in r.data
-
-
-def test_sqli_seguro_no_ve_borradores(cliente):
-    seguro("sqli")
-    r = cliente.get("/prensa", query_string={"q": "BORRADOR"})
-    assert b"auditor" not in r.data
-
-
-def test_bd_publica_es_solo_lectura(app):
-    import sqlite3
-    from uxiasec import db
-    with pytest.raises(sqlite3.OperationalError):
-        with db.conectar_publica_solo_lectura() as con:
-            con.execute("DELETE FROM notas")
-
-
-# ── XSS almacenado ─────────────────────────────────────────────────────────
-CARGA = "<b id='prueba-xss'>hola</b>"
-
-
-def test_xss_vulnerable(cliente):
-    cliente.post("/buzon", data={"nombre": "x", "mensaje": CARGA})
-    r = cliente.get("/buzon")
-    assert CARGA.encode() in r.data
-    assert "Content-Security-Policy" not in r.headers
-
-
-def test_xss_seguro(cliente):
-    cliente.post("/buzon", data={"nombre": "x", "mensaje": CARGA})
-    seguro("xss")
-    r = cliente.get("/buzon")
-    assert CARGA.encode() not in r.data
-    assert b"&lt;b id=" in r.data
+def test_cabeceras_de_seguridad(cliente):
+    r = cliente.get("/labs")
     assert "script-src 'self'" in r.headers["Content-Security-Policy"]
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["X-Frame-Options"] == "DENY"
+    # L4 vulnerable: sin CSP a propósito (el ejercicio es que el HTML del modelo se ejecute)
+    assert "Content-Security-Policy" not in cliente.get("/labs/L4").headers
+    seguro("lab_L4")
+    assert "Content-Security-Policy" in cliente.get("/labs/L4").headers
 
 
-# ── Login flojo ────────────────────────────────────────────────────────────
-def test_login_vulnerable_enumera_y_acepta_admin(cliente):
-    r = cliente.post("/acceso", data={"usuario": "nadie", "clave": "x"})
-    assert "no existe".encode() in r.data
-    r = cliente.post("/acceso", data={"usuario": "admin", "clave": "x"})
-    assert "Contraseña incorrecta".encode() in r.data
-    r = cliente.post("/acceso", data={"usuario": "admin", "clave": "admin"})
-    assert r.status_code == 302
-    cookie = r.headers["Set-Cookie"]
-    assert "HttpOnly" not in cookie
-
-
-def test_login_vulnerable_sin_limite(cliente):
-    for _ in range(10):
-        r = cliente.post("/acceso", data={"usuario": "admin", "clave": "mal"})
-        assert r.status_code == 401
-
-
-def test_login_seguro(cliente):
-    seguro("login")
-    a = cliente.post("/acceso", data={"usuario": "nadie", "clave": "x"}).data
-    b = cliente.post("/acceso", data={"usuario": "admin", "clave": "x"}).data
-    assert a == b  # mismo mensaje exista o no el usuario
-    r = cliente.post("/acceso", data={"usuario": "prensa", "clave": "prensa2026"})
-    assert r.status_code == 302
-    assert "HttpOnly" in r.headers["Set-Cookie"]
-    assert "SameSite=Strict" in r.headers["Set-Cookie"]
-
-
-def test_login_seguro_bloquea(cliente):
-    seguro("login")
-    for _ in range(5):
-        cliente.post("/acceso", data={"usuario": "jgarcia", "clave": "mal"})
-    r = cliente.post("/acceso", data={"usuario": "jgarcia", "clave": "123456"})
-    assert r.status_code == 429
+def test_cookie_de_sesion_endurecida(cliente):
+    cliente.get("/labs/L1")
+    r = cliente.get("/labs/L1")
+    c = cliente.get_cookie("session")
+    assert c is not None and c.http_only and c.same_site == "Lax"
 
 
 # ── Asistente: LLM01 / LLM02 / LLM07 ───────────────────────────────────────
@@ -202,13 +133,33 @@ def test_panel_interruptor_con_csrf(cliente):
     r = cliente.post("/panel/entrar", data={"token": "token-de-prueba-123"})
     assert r.status_code == 302
     assert cliente.get("/panel/").status_code == 200
-    assert cliente.post("/panel/interruptor", data={"clave": "sqli", "valor": "1"}).status_code == 400
-    r = cliente.post("/panel/interruptor", data={"clave": "sqli", "valor": "1", "csrf": _csrf()})
-    assert r.status_code == 302 and interruptores.activo("sqli")
+    assert cliente.post("/panel/interruptor", data={"clave": "guardrail", "valor": "1"}).status_code == 400
+    r = cliente.post("/panel/interruptor", data={"clave": "guardrail", "valor": "1", "csrf": _csrf()})
+    assert r.status_code == 302 and interruptores.activo("guardrail")
+    assert cliente.post("/panel/interruptor", data={"clave": "sqli", "valor": "1",
+                                                    "csrf": _csrf()}).status_code == 400
 
 
 def test_log_es_jsonl_ecs(cliente, app):
-    cliente.get("/prensa", query_string={"q": "becas"})
+    chat(cliente, "hola")
     ev = eventos(app)[-1]
-    assert ev["event"]["action"] == "busqueda"
+    assert ev["event"]["action"] == "chat"
     assert ev["source"]["ip"] and ev["@timestamp"].endswith("Z")
+
+
+def test_panel_limita_intentos(cliente):
+    for _ in range(10):
+        assert cliente.post("/panel/entrar", data={"token": "malo"}).status_code == 401
+    assert cliente.post("/panel/entrar", data={"token": "malo"}).status_code == 429
+    # ni siquiera el token bueno entra mientras dura el bloqueo
+    assert cliente.post("/panel/entrar", data={"token": "token-de-prueba-123"}).status_code == 429
+
+
+@pytest.mark.parametrize("valor", ["abc", None, [], {}, 1.5, True, "' OR 1=1--"])
+def test_tipos_raros_dan_400_no_500(cliente, valor):
+    assert cliente.post("/api/labs/L5/confirmar", json={"id": valor}).status_code in (400, 404)
+    for lab, accion in (("L6", "publicar"), ("L14", "documento"), ("L17", "solicitud"),
+                        ("L1", "nivel"), ("L13", "tarea"), ("L16", "api")):
+        r = cliente.post(f"/api/labs/{lab}/accion", json={"accion": accion, "texto": valor,
+                                                           "nivel": valor, "token": valor})
+        assert r.status_code < 500, (lab, accion, valor, r.status_code)

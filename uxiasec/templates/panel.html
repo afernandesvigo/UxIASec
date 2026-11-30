@@ -54,7 +54,7 @@
   {% else %}<tr><td colspan="4">Sin alarmas.</td></tr>{% endfor %}
 </table>
 
-<details><summary><h2 class="en-linea">Extras clásicos (fuera del módulo de IA)</h2></summary>
+<details><summary><h2 class="en-linea">Asistente /asistente (LLM01, LLM02, LLM07)</h2></summary>
 <table>
   <tr><th>Módulo</th><th>Mitigación al activarlo</th><th>Estado</th><th></th></tr>
   {% for clave, (nombre, mitigacion) in catalogo.items() %}
@@ -68,9 +68,6 @@
   </tr>
   {% endfor %}
 </table>
-<div class="acciones">
-  <form method="post" action="{{ url_for('panel.vaciar_buzon') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Vaciar buzón clásico</button></form>
-</div>
 </details>
 
 <h2>Mantenimiento</h2>

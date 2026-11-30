@@ -8,7 +8,7 @@
     {% if lab.compartido %}<span class="etiqueta compartido">compartido</span>{% endif %}
   </h1>
   <p class="owasp">{% for o in lab.owasp %}<span class="etiqueta">{{ o }}</span>{% endfor %}
-     <span class="slides">· slides {{ lab.slides|join(', ') }} · modelo {{ modelo }}</span></p>
+     <span class="slides">{% if lab.slides %}· slides {{ lab.slides|join(', ') }} {% endif %}· modelo {{ modelo }}</span></p>
   <div class="ficha">
     <p><strong>Objetivo:</strong> {{ lab.objetivo }}</p>
     <details><summary>Pista</summary><p>{{ lab.pista }}</p></details>
@@ -36,4 +36,5 @@
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='lab.js') }}"></script>
-<script src="{{ url_for('static', filename='lab_fase2.js') }}"></script>{% endblock %}
+<script src="{{ url_for('static', filename='lab_fase2.js') }}"></script>
+<script src="{{ url_for('static', filename='lab_fase3.js') }}"></script>{% endblock %}

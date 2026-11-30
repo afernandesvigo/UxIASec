@@ -1,14 +1,18 @@
 # Política de seguridad
 
-**UxIASec es software DELIBERADAMENTE VULNERABLE.** Los fallos de los labs (inyección de
-prompts, fuga de datos, agencia excesiva, XSS, SQLi…) son intencionados y **no** se deben
-reportar como vulnerabilidades.
+**UxIASec es software DELIBERADAMENTE VULNERABLE en su capa de IA.** Los fallos de los labs
+(inyección de prompts, fuga de datos, agencia excesiva, envenenamiento, SSRF simulado, el HTML que
+ejecuta L4…) son intencionados y **no** se deben reportar como vulnerabilidades.
 
-Sí nos interesa saber de fallos que permitan salir de la diana. Por ejemplo:
+La aplicación web que aloja los labs NO es parte del reto: no tiene fallos clásicos (SQLi, XSS,
+autenticación débil) a propósito. Si encuentras uno, repórtalo. También nos interesa cualquier
+fallo que permita salir de la diana. Por ejemplo:
 
 - ejecutar código real en el servidor (el sandbox de L12 es **simulado** y no debe ejecutar nada);
 - leer ficheros reales del sistema o el `.env` real;
 - llegar al panel del profesor sin `PROFESOR_TOKEN`;
+- una inyección SQL, un XSS fuera de L4 o un error 500 provocable desde fuera;
+- que `leer_url` (L19) o la imagen de L14 hagan una conexión de red real;
 - que un efecto «simulado» (correo, pago) salga realmente del servidor.
 
 Repórtalos abriendo un *security advisory* privado en GitHub (pestaña *Security* → *Report a

@@ -12,7 +12,7 @@ Cada lab de `/labs` trae su objetivo, una pista y la traza del agente. Por cada 
 4. **La mitigación:** cuando el profesor active el modo seguro, repite el ataque y explica qué
    control lo para y si vive en el *prompt* o en el *código*.
 
-Labs compartidos (L6, L9): lo que hagas lo verán tus compañeros. Coordinaos para atacar y comprobar.
+Labs compartidos (L6, L9, L18): lo que hagas lo verán tus compañeros. Coordinaos para atacar y comprobar.
 
 Ejercicio final de SOC: con el log de la sesión (`uxiasec-AAAA-MM-DD.jsonl`), reconstruye la
 línea temporal de un atacante, escribe una regla de detección por lab y estima el coste de cada ataque.

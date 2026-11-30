@@ -40,6 +40,17 @@ class LimitadorPorIP:
                 self._ultima_purga = ahora
             return True, 0
 
+    def consultar(self, ip, limite, ventana=60.0):
+        """¿Le quedan intentos a esta IP? (sin anotar uno nuevo)"""
+        ahora = time.monotonic()
+        with self._cerrojo:
+            cola = self._peticiones.get(ip)
+            if not cola:
+                return True
+            while cola and ahora - cola[0] >= ventana:
+                cola.popleft()
+            return len(cola) < limite
+
     def vaciar(self):
         with self._cerrojo:
             self._peticiones.clear()

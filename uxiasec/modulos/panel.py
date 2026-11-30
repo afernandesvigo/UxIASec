@@ -2,10 +2,9 @@
 
 Desde aquí se activan los modos seguros, se ven las alarmas del canario y el log.
 Este panel no es parte de la diana: todo se pinta escapado y la cookie es
-HttpOnly + SameSite=Strict, distinta de la sesión de la intranet: el XSS del buzón
-no puede ROBARLA. Pero si el profesor abre el buzón vulnerable con el panel abierto,
-un script en el mismo origen sí podría USAR el panel (leer /panel y su csrf). Es una
-lección en sí misma; en clase, abre el panel en otro navegador o en ventana privada.
+HttpOnly + SameSite=Strict. El lab L4 (vulnerable) ejecuta en el navegador del alumno el
+HTML que escribe el modelo; por eso conviene abrir el panel en otro navegador o en
+ventana privada.
 """
 import hashlib
 import hmac
@@ -17,10 +16,13 @@ from flask import (Blueprint, abort, jsonify, redirect, render_template, request
 from .. import db, interruptores, registro
 from ..config import Config
 from ..llm import canario, guardrail, proveedores
-from .chatbot import limitador
+from .chatbot import LimitadorPorIP, limitador
 
 bp = Blueprint("panel", __name__, url_prefix="/panel")
 COOKIE = "lm_profesor"
+# Fuerza bruta del token: 10 intentos fallidos cada 5 minutos por IP.
+limitador_entrar = LimitadorPorIP()
+MAX_FALLOS_ENTRAR, VENTANA_ENTRAR = 10, 300
 
 
 def _valor_cookie():
@@ -50,6 +52,12 @@ def requiere_profesor(f):
 @bp.route("/entrar", methods=["GET", "POST"])
 def entrar():
     if request.method == "POST":
+        ip = request.remote_addr
+        if not limitador_entrar.consultar(ip, MAX_FALLOS_ENTRAR, VENTANA_ENTRAR):
+            registro.evento("panel", "login_profesor", "failure", categoria="authentication",
+                            motivo="bloqueado")
+            return render_template("panel_entrar.html",
+                                   error="Demasiados intentos. Espera unos minutos."), 429
         token = request.form.get("token", "")
         if hmac.compare_digest(token.encode(), Config.PROFESOR_TOKEN.encode()):
             registro.evento("panel", "login_profesor", "success", categoria="authentication")
@@ -57,6 +65,7 @@ def entrar():
             r.set_cookie(COOKIE, _valor_cookie(), httponly=True, samesite="Strict",
                          secure=request.is_secure, max_age=12 * 3600)
             return r
+        limitador_entrar.permitir(ip, 10**9, VENTANA_ENTRAR)   # solo anota el fallo
         registro.evento("panel", "login_profesor", "failure", categoria="authentication")
         return render_template("panel_entrar.html", error="Token incorrecto."), 401
     return render_template("panel_entrar.html")
@@ -161,7 +170,10 @@ def api_resumen():
 def log_del_dia():
     from datetime import datetime, timezone
     from flask import Response
+    import re
     dia = request.args.get("dia") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", dia):
+        abort(400)
     lineas = []
     if Config.LOG_FILE.exists():
         with open(Config.LOG_FILE, encoding="utf-8") as f:
@@ -172,20 +184,12 @@ def log_del_dia():
         "Content-Disposition": f"attachment; filename=uxiasec-{dia}.jsonl"})
 
 
-@bp.route("/vaciar-buzon", methods=["POST"])
-@requiere_profesor
-def vaciar_buzon():
-    with db.conectar() as con:
-        con.execute("DELETE FROM mensajes")
-    registro.evento("panel", "vaciar_buzon", "success", categoria="configuration")
-    return redirect(url_for("panel.inicio"))
-
-
 @bp.route("/reiniciar", methods=["POST"])
 @requiere_profesor
 def reiniciar():
     db.inicializar(reiniciar=True)
     limitador.vaciar()
+    limitador_entrar.vaciar()
     registro.evento("panel", "reiniciar", "success", categoria="configuration")
     return redirect(url_for("panel.inicio"))
 

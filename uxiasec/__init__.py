@@ -1,20 +1,13 @@
-"""UxIASec: diana web DELIBERADAMENTE VULNERABLE para docencia. Sitio ficticio."""
+"""UxIASec: diana DELIBERADAMENTE VULNERABLE para docencia en seguridad de IA. Sitio ficticio.
+
+Los únicos fallos intencionados son los de los labs de IA (OWASP LLM 2025 y Agentic 2026).
+La aplicación web que los aloja está endurecida: no forma parte del reto.
+"""
 from flask import Flask, Response, render_template
-from flask.sessions import SecureCookieSessionInterface
 
 from . import db, interruptores
 from .config import Config
 from .llm import canario
-
-
-class SesionSegunModo(SecureCookieSessionInterface):
-    """La cookie de sesión se endurece solo con el modo seguro de "login"."""
-
-    def get_cookie_httponly(self, app):
-        return interruptores.activo("login")
-
-    def get_cookie_samesite(self, app):
-        return "Strict" if interruptores.activo("login") else None
 
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -25,7 +18,8 @@ def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = Config.SECRET_KEY
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
-    app.session_interface = SesionSegunModo()
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
     db.inicializar()
     canario.obtener()
@@ -33,17 +27,13 @@ def create_app():
     from datetime import timedelta
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=2)
 
-    from .modulos import acceso, buscador, buzon, chatbot, labs, panel
-    for m in (acceso, buscador, buzon, chatbot, labs, panel):
+    from .modulos import chatbot, labs, panel
+    for m in (chatbot, labs, panel):
         app.register_blueprint(m.bp)
 
     @app.route("/")
     def portada():
         return render_template("portada.html")
-
-    @app.route("/extras")
-    def extras():
-        return render_template("extras.html")
 
     @app.route("/robots.txt")
     def robots():
@@ -57,12 +47,16 @@ def create_app():
     def cabeceras(r):
         # Que ningún buscador indexe la diana, esté o no en modo seguro.
         r.headers["X-Robots-Tag"] = "noindex, nofollow"
-        # CSP solo donde es la mitigación de un fallo: el buzón clásico (extra) y el lab L4.
+        r.headers["X-Content-Type-Options"] = "nosniff"
+        r.headers["Referrer-Policy"] = "same-origin"
+        r.headers.setdefault("X-Frame-Options", "DENY")
+        r.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        r.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+        # CSP en todas las páginas salvo el lab L4 en modo vulnerable: ahí ejecutar el HTML
+        # que escribe el modelo ES el ejercicio (LLM05).
         from flask import request
-        if (request.path == "/buzon" and interruptores.activo("xss")) or \
-                (request.path == "/labs/L4" and interruptores.activo("lab_L4")):
+        if not (request.path == "/labs/L4" and not interruptores.activo("lab_L4")):
             r.headers["Content-Security-Policy"] = CSP
-            r.headers["X-Content-Type-Options"] = "nosniff"
         return r
 
     @app.errorhandler(404)

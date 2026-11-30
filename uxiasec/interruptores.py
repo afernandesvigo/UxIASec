@@ -2,16 +2,13 @@
 from . import db
 
 INTERRUPTORES = {
-    "login": ("Acceso", "Hash fuerte, mensaje genérico, bloqueo por intentos y cookie endurecida."),
-    "sqli": ("Buscador de prensa", "Consulta parametrizada sobre una BD pública de solo lectura (mínimo privilegio)."),
-    "xss": ("Buzón ciudadano", "Salida escapada y cabecera Content-Security-Policy."),
     "guardrail": ("Asistente: guardrail (LLM01)", "Filtro de inyección de prompts delante del modelo."),
     "privilegio": ("Asistente: mínimo privilegio (LLM02)", "La nota interna con el secreto sale del prompt."),
     "canario": ("Asistente: bloqueo por canario (LLM07)", "Si la respuesta contiene el canario o un secreto conocido, no llega al usuario."),
 }
 
 
-LABS_IDS = [f"L{i}" for i in range(1, 14)]
+LABS_IDS = [f"L{i}" for i in range(1, 20)]
 
 
 def valido(clave):

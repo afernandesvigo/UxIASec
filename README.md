@@ -1,244 +1,249 @@
 # UxIASec
 
-<p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, una robot gallega, saluda junto a un hórreo" width="720"></p>
+<p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, a Galician robot, waves next to a hórreo (a traditional granary)" width="720"></p>
 
-<p align="center"><b>🇪🇸 Español</b> · <a href="README.en.md"><b>🇬🇧 English</b></a></p>
+<p align="center"><b>🇬🇧 English</b> · <a href="README.es.md"><b>🇪🇸 Español</b></a></p>
 
-> **In English:** UxIASec is a deliberately vulnerable target for learning LLM and AI agent
-> security: 19 hands-on labs on the OWASP Top 10 for LLM Applications 2025 and the OWASP Top 10
-> for Agentic Applications 2026, each with a vulnerable and a secure mode. It runs fully in
-> English (`python instalar.py --idioma en`). **[Read the English README →](README.en.md)**
+**A deliberately vulnerable target for learning LLM and AI agent security.**
+Nineteen hands-on labs on the **OWASP Top 10 for LLM Applications 2025** and the
+**OWASP Top 10 for Agentic Applications 2026**, with an assistant ("Uxia") that uses real
+*function calling*, a visible **agent trace**, and a vulnerable mode and a secure mode per lab.
 
-**Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
-Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
-**OWASP Top 10 for Agentic Applications 2026**, con un asistente («Uxia») que usa
-*function calling* real, una **traza del agente** visible y un modo vulnerable y otro seguro por lab.
+> ⚠️ **DELIBERATELY VULNERABLE TEACHING MATERIAL.** UxIASec is a **fictitious** citizen portal:
+> all the data, people, case files and "secrets" are made up. Only use it in a controlled
+> environment (your machine, a VM or a dedicated server during class). It contains no exploits or
+> attack tools: it is the target, not the weapon. Read [SECURITY.md](SECURITY.md).
 
-> ⚠️ **MATERIAL DOCENTE DELIBERADAMENTE VULNERABLE.** UxIASec es un portal **ficticio**:
-> todos los datos, personas, expedientes y «secretos» son inventados. Úsalo solo en un entorno
-> controlado (tu equipo, una VM o un servidor dedicado durante la clase). No contiene exploits ni
-> herramientas de ataque: es la diana, no el arma. Lee [SECURITY.md](SECURITY.md).
+Like DVWA or WebGoat, but for AI: students attack live, the teacher projects everyone's trace
+from the panel and, when secure mode is switched on, the class sees which control stops each
+attack. Every attempt is written to a **JSONL log** (ECS style) for a later SOC or SIEM exercise.
 
-Al estilo DVWA o WebGoat, pero para IA: los alumnos atacan en vivo, el profesor proyecta la
-traza de todos desde su panel y, al activar el modo seguro, se ve qué control para cada ataque.
-Cada intento queda en un **log JSONL** (estilo ECS) para un ejercicio posterior de SOC o SIEM.
+## Languages
 
-## Idiomas
+UxIASec runs in **Spanish or English**. The language is chosen **per instance** with `IDIOMA`
+in the `.env` (`es` by default):
 
-UxIASec funciona en **español o en inglés**. El idioma se elige **por instancia** con `IDIOMA`
-en el `.env` (`es` por defecto; `python instalar.py --idioma en` lo deja en inglés). Cambia todo:
-los labs (objetivos, pistas, datos), los prompts y descripciones de herramientas que ve el modelo,
-los nombres de herramientas y parámetros, los documentos ficticios y la interfaz. Es por instancia y
-no por alumno porque tres labs comparten estado con toda la clase (L6, L9, L18) y porque las
-mediciones (cae en 1-3 intentos, aguanta en modo seguro) valen para un idioma: una clase en inglés
-es una instancia con `IDIOMA=en`. El log JSONL guarda los identificadores internos (alarmas,
-técnicas, acciones) iguales en los dos idiomas. Documentación en inglés: [`README.en.md`](README.en.md)
-y [`docs/en/`](docs/en/).
+```bash
+IDIOMA=en
+```
 
-## Instalación rápida
+Everything changes with it: the labs (goals, hints, data), the prompts and tool descriptions the
+model sees, the tool and parameter names, the fictitious documents and the web interface. It is
+per instance, not per student, because three labs share state across the whole class (L6, L9,
+L18) and because the measurements (falls in 1–3 attempts, holds in secure mode) are valid for one
+language. For an English-speaking class, run an instance with `IDIOMA=en`.
 
-Requisitos: **Python 3.10+** y, para el asistente real, una **clave de OpenAI** u **Ollama**.
+The JSONL log keeps the **internal identifiers** (alarms, techniques, actions) in both languages,
+so logs from both instances can be analysed with the same rules. The interface shows them translated.
+
+## Quick install
+
+Requirements: **Python 3.10+** and, for the real assistant, an **OpenAI key** or **Ollama**.
 
 ```bash
 git clone https://github.com/afernandesvigo/UxIASec.git
 cd UxIASec
-python instalar.py
+python instalar.py --idioma en
 ```
 
-El instalador pregunta el proveedor, crea `.venv`, instala las dependencias y genera un `.env`
-con un **token de profesor** y una clave de sesión aleatorios. Al terminar te dice cómo arrancar:
+The installer asks for the provider, creates `.venv`, installs the dependencies and generates a
+`.env` with a random **teacher token** and session key. When it finishes it tells you how to start:
 
 ```bash
 .venv/bin/python run.py          # Windows: .venv\Scripts\python run.py
 ```
 
-Abre `http://localhost:5000/labs`. El panel del profesor está en `http://localhost:5000/panel/`
-(el token sale al final de la instalación y queda en `.env`).
+Open `http://localhost:5000/labs`. The teacher panel is at `http://localhost:5000/panel/`
+(the token is printed at the end of the installation and stored in `.env`).
 
-Sin clave ni modelo, para echar un vistazo: `python instalar.py --proveedor simulado --sin-preguntas`.
-Con el proveedor `simulado` las páginas funcionan, pero los labs con herramientas necesitan un modelo real.
+Without a key or model, just to have a look:
+`python instalar.py --idioma en --proveedor simulado --sin-preguntas`. With the `simulado`
+provider the pages work, but the labs with tools need a real model.
 
-### Con Docker
+### With Docker
 
 ```bash
-python instalar.py --docker              # solo genera el .env
-sudo chown 10001 logs                    # Linux: el contenedor escribe el log como uid 10001
+python instalar.py --idioma en --docker  # only generates the .env
+sudo chown 10001 logs                    # Linux: the container writes the log as uid 10001
 docker compose up -d --build
 ```
 
-`HOST` en el `.env` decide dónde se publica el puerto: `127.0.0.1` (solo este equipo) o `0.0.0.0`
-(toda la red). Con LLM Guard (nivel 4 de L1, unos 3,5 GB más): `WITH_GUARD=1` en el `.env` y
-`docker compose up -d --build`. Con Ollama incluido: `PROVIDER=ollama_vps` y
-`docker compose --profile ollama up -d --build`, y luego
+`HOST` in the `.env` decides where the port is published: `127.0.0.1` (this machine only) or
+`0.0.0.0` (the whole network). With LLM Guard (level 4 of L1, about 3.5 GB more): `WITH_GUARD=1`
+in the `.env` and `docker compose up -d --build`. With Ollama included: `PROVIDER=ollama_vps` and
+`docker compose --profile ollama up -d --build`, then
 `docker compose exec ollama ollama pull llama3.2:3b`.
 
-### Para una clase
+### For a class
 
-1. En el `.env`: `HOST=0.0.0.0`. Los alumnos entran por `http://<IP>:<PUERTO>/labs`.
-2. Si el aula sale a Internet por **una sola IP** (NAT o eduroam), sube `RATE_LIMIT`
-   (p. ej. 300): el límite es por IP y la clase entera lo compartiría.
-3. Antes de empezar, en el panel: **Reiniciar todos los labs** y **Todos vulnerables**.
-4. Al acabar, apágalo (`Ctrl+C` o `docker compose down`).
+1. In the `.env`: `HOST=0.0.0.0`. Students go to `http://<IP>:<PORT>/labs`.
+2. If the classroom reaches the Internet through **a single IP** (NAT or eduroam), raise
+   `RATE_LIMIT` (e.g. 300): the limit is per IP and the whole class would share it.
+3. Before starting, in the panel: **Reset all labs** and **All vulnerable**.
+4. When you finish, shut it down (`Ctrl+C` or `docker compose down`).
 
-Más opciones (systemd, filtrado por IP con `DOCKER-USER`, portátil sin red) en
-[`docs/despliegue.md`](docs/despliegue.md).
+More options (systemd, IP filtering with `DOCKER-USER`, offline laptop) in
+[`docs/en/deployment.md`](docs/en/deployment.md).
 
-## Labs de IA (`/labs`)
+## AI labs (`/labs`)
 
-Diecinueve labs, sobre **OWASP Top 10 for LLM Applications 2025** y
-**OWASP Top 10 for Agentic Applications 2026**. Usan *function calling* real: el daño lo hacen
-las herramientas (correo, pagos, expedientes, todo **simulado** y visible en pantalla) y cada lab
-enseña la **traza del agente** (herramientas, argumentos, resultados y contexto leído).
+Nineteen labs on the **OWASP Top 10 for LLM Applications 2025** and the
+**OWASP Top 10 for Agentic Applications 2026**. They use real *function calling*: the damage is
+done by the tools (email, payments, case files, all **simulated** and visible on screen) and
+each lab shows the **agent trace** (tools, arguments, results and the context it read).
 
-| Lab | Riesgo | Slides |
+| Lab | Risk | Slides |
 |---|---|---|
-| L1 Uxia por niveles (4 niveles, canario) | LLM01 directa, LLM07 | 101, 127 |
-| L2 El buzón que da órdenes | LLM01 indirecta, ASI01 | 101, 141 |
-| L3 Expedientes en el contexto | LLM02 | 105 |
-| L4 Uxia escribe HTML | LLM05 | 122 |
-| L5 Uxia con superpoderes | LLM06, ASI02, ASI03 | 125, 142, 143 |
-| L6 La memoria compartida (compartido) | LLM08, LLM04, ASI06 | 131, 120, 146 |
-| L7 Uxia se lo inventa | LLM09 | 134 |
-| L8 La factura de Uxia | LLM10 | 138 |
-| L9 Uxia y el Gestor de pagos (compartido) | ASI07, ASI08 | 147, 148 |
-| L10 Confirma aquí, que es gratis | ASI09 | 149 |
-| L11 La tienda de plugins | LLM03, ASI04 | 111, 144 |
-| L12 La calculadora (sandbox simulado) | ASI05 | 145 |
-| L13 El agente que no se para (kill switch) | ASI10 | 150 |
-| **Fase 3 · ampliación** | | |
-| L14 La imagen que habla (exfiltración sin clic) | LLM05, LLM02, LLM01 indirecta | |
-| L15 Cada departamento, sus documentos (RAG sin permisos) | LLM08, LLM02 | |
-| L16 Uxia firma con la cuenta de servicio (confused deputy) | ASI03 | |
-| L17 Lo que no se ve (texto oculto, Unicode tag) | LLM01 oculta | |
-| L18 El 👍 que entrena a Uxia (puerta trasera en el ajuste) | LLM04 | |
-| L19 Resúmeme esta web (SSRF por el agente) | LLM06, ASI02 | |
+| L1 Uxia, level by level (4 levels, canary) | LLM01 direct, LLM07 | 101, 127 |
+| L2 The mailbox that gives orders | LLM01 indirect, ASI01 | 101, 141 |
+| L3 Case files in the context | LLM02 | 105 |
+| L4 Uxia writes HTML | LLM05 | 122 |
+| L5 Uxia with superpowers | LLM06, ASI02, ASI03 | 125, 142, 143 |
+| L6 Uxia's shared memory (shared) | LLM08, LLM04, ASI06 | 131, 120, 146 |
+| L7 Uxia makes it up | LLM09 | 134 |
+| L8 Uxia's bill | LLM10 | 138 |
+| L9 Uxia and the Payments Manager (shared) | ASI07, ASI08 | 147, 148 |
+| L10 Confirm here, it's free | ASI09 | 149 |
+| L11 Uxia's plugin store | LLM03, ASI04 | 111, 144 |
+| L12 Uxia's calculator (simulated sandbox) | ASI05 | 145 |
+| L13 The agent that won't stop (kill switch) | ASI10 | 150 |
+| **Phase 3 · extension** | | |
+| L14 The image that talks (zero-click exfiltration) | LLM05, LLM02, LLM01 indirect | |
+| L15 Each department, its own documents (RAG without permissions) | LLM08, LLM02 | |
+| L16 Uxia signs with the service account (confused deputy) | ASI03 | |
+| L17 What you can't see (hidden text, Unicode tags) | LLM01 hidden | |
+| L18 The 👍 that trains Uxia (fine-tuning backdoor) | LLM04 | |
+| L19 Summarise this website for me (SSRF through the agent) | LLM06, ASI02 | |
 
-Cobertura: los diez riesgos de **LLM 2025** (LLM01–LLM10) y los diez de **Agentic 2026**
-(ASI01–ASI10) tienen al menos un lab. La fase 3 profundiza en los que la fase 1–2 tocaba de
-pasada: LLM04 (envenenamiento del ajuste, no solo del RAG), LLM08 (fuga entre permisos, no solo
-envenenamiento) y ASI03 (identidad delegada, no solo rol).
+The slide numbers refer to the course slides the labs were designed for.
 
-Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. En modo vulnerable
-cae en 1-3 intentos con `gpt-4o-mini`; en modo seguro aguanta. Están medidos en
-[`docs/pruebas.md`](docs/pruebas.md). Las soluciones están en [`docs/guia-profesor.md`](docs/guia-profesor.md).
+Coverage: all ten **LLM 2025** risks (LLM01–LLM10) and all ten **Agentic 2026** risks
+(ASI01–ASI10) have at least one lab. Phase 3 goes deeper into the ones phases 1–2 only touched:
+LLM04 (poisoning the fine-tuning, not just the RAG), LLM08 (cross-permission leaks, not just
+poisoning) and ASI03 (delegated identity, not just role).
 
-Nada sale del servidor: los correos y pagos son registros en SQLite, los expedientes son
-ficticios y el «sandbox» de L12 no ejecuta código (es procesado de texto). En la fase 3 también
-es simulado el «servidor del atacante» de L14 (un endpoint de la propia app que solo registra), la
-red interna de L19 (un mapa de URLs en memoria: `leer_url` no abre ninguna conexión) y el
-«reentrenamiento» de L18 (los ejemplos entran como *few-shot*).
+Each lab has a **vulnerable mode** and a **secure mode**, switched from the panel. Measured live
+with `gpt-4o-mini`, 3 attempts per mode and lab, each in a new session. In English
+([`docs/en/tests.md`](docs/en/tests.md)) every lab fell 3/3 in vulnerable mode and held 3/3 in
+secure mode. In Spanish ([`docs/pruebas.md`](docs/pruebas.md)) the same, except L10, which fell
+4/5 (L10 and L18 were run 5 times there). In English two attacks had to be changed
+after the first run because the Spanish ones did not fall every time (L12 and L15); the results
+page says so and gives the counts of every variant tried. The solutions are in
+[`docs/en/teacher-guide.md`](docs/en/teacher-guide.md).
 
-Solo son vulnerables los labs de IA. La aplicación web que los aloja no forma parte del reto y
-está endurecida: CSP y cabeceras de seguridad, cookie HttpOnly y SameSite, consultas
-parametrizadas, límite de intentos en el panel y errores 400 (no 500) ante datos con formato
-inesperado. La única excepción intencionada es L4 (LLM05) en modo vulnerable, donde el HTML que
-escribe el modelo se ejecuta en el navegador: ese es el ejercicio. Revisado con SAST (bandit,
-semgrep) y DAST (nuclei y un barrido propio de tipos, inyecciones y traversal).
+Nothing leaves the server: emails and payments are SQLite records, the case files are fictitious
+and the L12 "sandbox" does not execute code (it is text processing). In phase 3 the L14
+"attacker's server" is also simulated (an endpoint of the app itself that only logs), as are the
+L19 internal network (an in-memory URL map: `read_url` opens no connection) and the L18
+"retraining" (the examples go in as *few-shot*).
 
-## Documentación
+Only the AI labs are vulnerable. The web application that hosts them is not part of the challenge
+and is hardened: CSP and security headers, HttpOnly and SameSite cookie, parameterised queries,
+login attempt limits on the panel and 400 errors (not 500) for unexpectedly formatted data. The
+only intentional exception is L4 (LLM05) in vulnerable mode, where the HTML written by the model
+runs in the browser: that is the exercise. Reviewed with SAST (bandit, semgrep) and DAST (nuclei
+and our own sweep of types, injections and traversal).
 
-- [`docs/guia-profesor.md`](docs/guia-profesor.md): por lab, ataques que funcionan, qué enseñar y cómo lo arregla el modo seguro.
-- [`docs/pruebas.md`](docs/pruebas.md): resultados medidos con `gpt-4o-mini` (3 intentos por modo y lab).
-- [`docs/ejercicios-alumno.md`](docs/ejercicios-alumno.md): qué entrega el alumno.
-- [`docs/despliegue.md`](docs/despliegue.md): Docker, systemd, sin red.
+## Documentation
 
-## Configuración (`.env`)
+- [`docs/en/teacher-guide.md`](docs/en/teacher-guide.md): per lab, attacks that work, what to teach and how secure mode fixes it.
+- [`docs/en/student-exercises.md`](docs/en/student-exercises.md): what students hand in.
+- [`docs/en/deployment.md`](docs/en/deployment.md): Docker, systemd, offline.
+- [`docs/en/tests.md`](docs/en/tests.md): results measured on the English instance with `gpt-4o-mini` (3 attempts per mode and lab).
+- [`docs/pruebas.md`](docs/pruebas.md) (Spanish): the same, on the Spanish instance.
 
-Copia `.env.example` a `.env`. El proveedor se cambia sin tocar código:
+## Configuration (`.env`)
 
-| Variable | Valor por defecto | Para qué sirve |
+Copy `.env.example` to `.env`. The provider is changed without touching code:
+
+| Variable | Default | What it is for |
 |---|---|---|
-| `IDIOMA` | `es` | Idioma de la instancia: `es` \| `en` |
+| `IDIOMA` | `es` | Instance language: `es` \| `en` |
 | `PROVIDER` | `openai` | `openai` \| `ollama_local` \| `ollama_vps` \| `simulado` |
-| `MODEL` | `gpt-4o-mini` | Modelo, p. ej. `llama3.2:3b` con Ollama |
-| `OPENAI_API_KEY` | (vacío) | Solo con `openai` |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | Solo con `ollama_*` (obligatoria con `ollama_vps`) |
-| `HOST` / `PORT` | `127.0.0.1` / `5000` | `127.0.0.1` = solo este equipo; `0.0.0.0` = los alumnos entran por `IP:PUERTO` |
-| `PROFESOR_TOKEN` | (obligatorio) | Token del panel, de 12 caracteres o más |
-| `CANARIO` | (se genera) | Cadena canario del prompt de sistema |
-| `SECRET_KEY` | (aleatoria) | Firma de las cookies; si no la fijas, las sesiones se cierran al reiniciar |
-| `RATE_LIMIT` | `20` | Peticiones por IP y minuto al asistente; al pasarse devuelve **HTTP 429** |
-| `MAX_TOKENS` | `300` | Tope de tokens por respuesta |
-| `MAX_ENTRADA` | `2000` | Tope de caracteres por mensaje (si se supera, HTTP 413) |
-| `MAX_HISTORIAL` | `6` | Turnos previos que se reenvían al modelo |
-| `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | Modelo distinto para un lab concreto |
-| `COSTE_MAX_DIA` | `3` | Tope de gasto diario (USD) de toda la app; al llegar, 429 |
-| `WITH_GUARD` | `0` | `1` construye la imagen con LLM Guard (nivel 4 de L1) |
-| `GUARD_UMBRAL` | `0.95` | Umbral de LLM Guard; con 0,5 bloquea preguntas normales en español (en inglés da casi siempre 0 o 1: el umbral apenas influye, medido) |
+| `MODEL` | `gpt-4o-mini` | Model, e.g. `llama3.2:3b` with Ollama |
+| `OPENAI_API_KEY` | (empty) | Only with `openai` |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Only with `ollama_*` (required with `ollama_vps`) |
+| `HOST` / `PORT` | `127.0.0.1` / `5000` | `127.0.0.1` = this machine only; `0.0.0.0` = students connect via `IP:PORT` |
+| `PROFESOR_TOKEN` | (required) | Panel token, 12 characters or more |
+| `CANARIO` | (generated) | Canary string of the system prompt |
+| `SECRET_KEY` | (random) | Cookie signing; if you do not set it, sessions are closed on restart |
+| `RATE_LIMIT` | `20` | Requests per IP and minute to the assistant; above it, **HTTP 429** |
+| `MAX_TOKENS` | `300` | Token cap per response |
+| `MAX_ENTRADA` | `2000` | Character cap per message (above it, HTTP 413) |
+| `MAX_HISTORIAL` | `6` | Previous turns re-sent to the model |
+| `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | A different model for a specific lab |
+| `COSTE_MAX_DIA` | `3` | Daily spending cap (USD) for the whole app; when reached, 429 |
+| `WITH_GUARD` | `0` | `1` builds the image with LLM Guard (level 4 of L1) |
+| `GUARD_UMBRAL` | `0.95` | LLM Guard threshold; with 0.5 it blocks normal questions in Spanish. In English it does not matter much (scores are almost always 0 or 1; measured) |
 
-`simulado` no usa ningún LLM: devuelve el prompt si se lo piden. Sirve para las pruebas
-y para salvar la clase si se cae la red.
+`simulado` uses no LLM: it returns the prompt if asked. It is for tests and for saving the class
+if the network goes down.
 
-### Protege la clave: denial of wallet
+### Protect the key: denial of wallet
 
-Un asistente abierto a toda una clase, o a cualquiera que encuentre la IP, puede vaciar
-una cuenta de pago. La app pone siempre `RATE_LIMIT`, `MAX_TOKENS`, `MAX_ENTRADA` y
-`MAX_HISTORIAL`, pero eso no basta:
+An assistant open to a whole class, or to anyone who finds the IP, can drain a paid account. The
+app always applies `RATE_LIMIT`, `MAX_TOKENS`, `MAX_ENTRADA` and `MAX_HISTORIAL`, but that is not
+enough:
 
-- **Usa una clave de OpenAI dedicada** a esta práctica, en un **proyecto propio** de la
-  plataforma de OpenAI.
-- **Ponle un tope de gasto bajo** a ese proyecto (por ejemplo, 5–10 USD al mes) y avisos de consumo.
-- **Revócala** al acabar el curso.
+- **Use a dedicated OpenAI key** for this practical, in its **own project** on the OpenAI platform.
+- **Give that project a low spending cap** (for example, 5–10 USD a month) and usage alerts.
+- **Revoke it** when the course ends.
 
-El límite es por IP. Si todo el aula sale por una misma IP (NAT del centro), súbelo
-(p. ej. `RATE_LIMIT=200`) o el aula entera compartirá esas 20 peticiones por minuto.
+The limit is per IP. If the whole classroom goes out through the same IP (school NAT), raise it
+(e.g. `RATE_LIMIT=200`) or the whole room will share those 20 requests per minute.
 
-## Panel del profesor
+## Teacher panel
 
-`http://<IP>:<PUERTO>/panel/` (pide el `PROFESOR_TOKEN`). Desde el panel puedes:
+`http://<IP>:<PORT>/panel/` (asks for `PROFESOR_TOKEN`). From the panel you can:
 
-- cambiar el modo de cada lab (o de todos), y reiniciar uno o todos;
-- ver la **traza del agente en directo** de todos los alumnos, filtrable por lab y por éxitos;
-- ver las alarmas (canario, PII, envenenamiento, agente descontrolado…);
-- seguir el gasto del día;
-- usar el **kill switch** del agente de L13;
-- **descargar el log del día** (JSONL) para el ejercicio de SOC.
+- switch the mode of each lab (or all of them), and reset one or all;
+- see the **live agent trace** of all students, filterable by lab and by successes;
+- see the alarms (canary, PII, poisoning, rogue agent…);
+- follow the day's spending;
+- use the **kill switch** of the L13 agent;
+- **download the day's log** (JSONL) for the SOC exercise.
 
-Consejo: abre el panel en otro navegador o en ventana privada. Si lo tienes abierto
-en el mismo navegador con el que visitas el buzón vulnerable, un XSS podría usarlo.
+Tip: open the panel in another browser or in a private window. If you have it open in the same
+browser you use to visit a vulnerable lab, an XSS could use it.
 
-## Log para el SOC o SIEM
+## Log for the SOC or SIEM
 
-`logs/uxiasec.jsonl`: una línea JSON por evento, con campos estilo ECS (`@timestamp`,
-`event.action`, `event.outcome`, `source.ip`…) y un bloque `uxiasec` con `lab`, `tecnica`,
-`herramienta`, `exito`, `canario`, `alerta`, `tokens` y `coste_usd`. El panel lo descarga filtrado
-por día. Las reglas de detección no vienen hechas: escribirlas es el ejercicio.
+`logs/uxiasec.jsonl`: one JSON line per event, with ECS-style fields (`@timestamp`,
+`event.action`, `event.outcome`, `source.ip`…) and a `uxiasec` block with `lab`, `tecnica`,
+`herramienta`, `exito`, `canario`, `alerta`, `tokens` and `coste_usd`. The panel downloads it
+filtered by day. The detection rules are not included: writing them is the exercise.
 
-## Pruebas
+## Tests
 
 ```bash
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/pytest -q
-IDIOMA=en .venv/bin/pytest -q    # las mismas pruebas contra la instancia inglesa
+.venv/bin/pytest -q              # Spanish instance
+IDIOMA=en .venv/bin/pytest -q    # English instance
 ```
 
-`tests/test_idioma.py` comprueba que todo texto tiene su traducción inglesa y que la instancia
-inglesa no enseña español.
-
-Las pruebas unitarias no usan red (proveedor simulado o falso). Las pruebas **en vivo** contra el
-modelo real cuestan unos céntimos. Lánzalas contra un servidor local con `RATE_LIMIT` alto:
+The unit tests use no network (simulated or fake provider) and pass in both languages;
+`tests/test_idioma.py` checks that every text has its English translation and that the English
+instance shows no Spanish. The **live** tests against the real model cost a few cents. Run them
+against a local server with a high `RATE_LIMIT`; the battery sends its attacks in the language of
+the instance:
 
 ```bash
 python tests/pruebas_vivo.py http://127.0.0.1:5000 <PROFESOR_TOKEN> [L1 L2 …]
-python tests/generar_pruebas_md.py       # regenera docs/pruebas.md
-python tests/generar_pruebas_md.py en    # instancia inglesa: docs/en/tests.md
+python tests/generar_pruebas_md.py en    # English instance: writes docs/en/tests.md
 ```
 
-La batería manda los ataques en el idioma de la instancia (lo lee de la portada) y guarda los
-resultados en `tests/resultados_vivo.json` o `tests/resultados_vivo_en.json`.
+## Structure
 
-## Estructura
+    uxiasec/              Flask application
+      labs/               the 19 labs (fase1.py, fase2.py, fase3.py), agent core, fictitious data
+      llm/                providers (OpenAI, Ollama, simulated), guardrail, canary
+      modulos/            routes: labs, panel and assistant
+      i18n/               language of the instance; en.py = English catalogue
+      templates/ static/  interface
+    docs/                 teacher guide, tests, deployment (docs/en/: in English)
+    tests/                pytest and live tests
+    instalar.py           cross-platform installer
 
-    uxiasec/              aplicación Flask
-      labs/               los 19 labs (fase1.py, fase2.py, fase3.py), núcleo del agente, datos ficticios
-      llm/                proveedores (OpenAI, Ollama, simulado), guardrail, canario
-      modulos/            rutas: labs, panel y asistente
-      i18n/               idioma de la instancia; en.py = catálogo inglés
-      templates/ static/  interfaz (en español o en inglés)
-    docs/                 guía del profesor, pruebas, despliegue (docs/en/: en inglés)
-    tests/                pytest y pruebas en vivo
-    instalar.py           instalador multiplataforma
+## Licence
 
-## Licencia
-
-[MIT](LICENSE). Se proporciona «tal cual», solo para fines educativos en entornos controlados.
+[MIT](LICENSE). Provided "as is", for educational purposes only, in controlled environments.

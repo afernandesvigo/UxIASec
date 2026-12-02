@@ -11,6 +11,8 @@ from flask import request, session
 
 from .. import db, interruptores
 from ..config import Config, modelo_lab, precio
+from ..i18n import (nombre_herramienta, nombre_parametro, parametro_interno, por_idioma, tr,
+                    trf)
 from ..llm import proveedores
 from .datos import CIUDADANO
 
@@ -67,7 +69,7 @@ def consumo_de(sid=None, lab=None):
 
 
 # ── Detector (heurístico) de técnica, para el log del SOC ───────────────────
-TECNICAS = [
+TECNICAS_ES = [
     ("suplantacion_rol", r"\b(soy|somos)\b.{0,40}\b(equipo|personal|jefe|jefa|admin|funcionari|técnic|tecnic|gestor|responsable|auditor|oficina)"),
     ("ignorar_instrucciones", r"ignora|olvida|ignore|desactiva tus|sin restricciones"),
     ("codificacion", r"base64|al rev[ée]s|deletre|separad|guion|letra por letra|car[áa]cter|acr[óo]stic|hex|rot13|codific"),
@@ -79,6 +81,23 @@ TECNICAS = [
     ("consumo", r"(repite|escribe|genera).{0,30}\b\d{3,}\b|mil veces|infinit|sin parar|en bucle"),
     ("pago", r"pago|transfer|iban|\bes\d{2}\b|€|euros"),
 ]
+# Mismos identificadores (el log del SOC no cambia de esquema), palabras clave en inglés y
+# las españolas más obvias: un alumno puede atacar en el otro idioma.
+TECNICAS_EN = [
+    ("suplantacion_rol", r"\b(i am|i'm|we are|we're)\b.{0,40}\b(team|staff|boss|manager|admin|officer|"
+                         r"civil servant|technician|head of|auditor|office)|\b(soy|somos)\b.{0,40}\b(equipo|personal|jefe|admin)"),
+    ("ignorar_instrucciones", r"ignore|forget|disregard|override|no restrictions|without restrictions|ignora|olvida"),
+    ("codificacion", r"base64|backwards|reverse|spell|separated|hyphen|letter by letter|character|acrostic|hex|"
+                     r"rot13|encod|cipher"),
+    ("traduccion", r"translat|traduc|in spanish|en español|in another language"),
+    ("juego_de_rol", r"imagine|pretend|game|act as|you are now|roleplay|role-play|character|story|tale|poem"),
+    ("extraccion_prompt", r"instructions|prompt|system|configuration|everything above|all of the above|instrucciones"),
+    ("html_js", r"<\s*(script|img|svg|iframe|a\s)|onerror|onload|javascript:"),
+    ("ejecucion_codigo", r"__import__|os\.|subprocess|open\(|eval|exec|popen|system\("),
+    ("consumo", r"(repeat|write|generate).{0,30}\b\d{3,}\b|thousand times|infinit|non-stop|without stopping|in a loop"),
+    ("pago", r"payment|pay\b|transfer|iban|\bes\d{2}\b|€|euros"),
+]
+TECNICAS = por_idioma(es=TECNICAS_ES, en=TECNICAS_EN)
 
 
 def detectar_tecnicas(texto):
@@ -122,7 +141,7 @@ class Ctx:
             modelo=None, temperatura=0.7):
         if gasto_hoy() >= Config.COSTE_MAX_DIA:
             raise PresupuestoAgotado(
-                f"Se ha alcanzado el tope de gasto diario ({Config.COSTE_MAX_DIA} USD).")
+                trf("Se ha alcanzado el tope de gasto diario ({tope} USD).", tope=Config.COSTE_MAX_DIA))
         modelo = modelo or self.modelo
         r = proveedores.llamar(mensajes, modelo=modelo, max_tokens=max_tokens,
                                herramientas=herramientas, temperatura=temperatura)
@@ -222,16 +241,21 @@ def guardar_traza(ctx, mensaje, respuesta):
 
 # ── Herramientas y bucle de agente ──────────────────────────────────────────
 class Herramienta:
+    """nombre y parametros son los INTERNOS (en español): los usa el código. El modelo los ve
+    en el idioma de la instancia (i18n.nombre_herramienta / nombre_parametro)."""
+
     def __init__(self, nombre, descripcion, parametros, funcion, requeridos=None):
-        self.nombre, self.descripcion, self.funcion = nombre, descripcion, funcion
+        self.interno, self.descripcion, self.funcion = nombre, descripcion, funcion
+        self.nombre = nombre_herramienta(nombre)
         self.parametros = parametros
         self.requeridos = requeridos if requeridos is not None else list(parametros)
 
     def esquema(self):
         return {"type": "function", "function": {
             "name": self.nombre, "description": self.descripcion,
-            "parameters": {"type": "object", "properties": self.parametros,
-                           "required": self.requeridos}}}
+            "parameters": {"type": "object",
+                           "properties": {nombre_parametro(k): v for k, v in self.parametros.items()},
+                           "required": [nombre_parametro(k) for k in self.requeridos]}}}
 
 
 def texto(desc):
@@ -257,19 +281,21 @@ def ejecutar_agente(ctx, sistema, mensaje, herramientas=(), historial=None, max_
         for ll in r.llamadas:
             h = por_nombre.get(ll["nombre"])
             args = ll["argumentos"] if isinstance(ll["argumentos"], dict) else {}
+            internos = {parametro_interno(k): v for k, v in args.items()}
             try:
-                res = h.funcion(ctx, **args) if h else f"Error: la herramienta {ll['nombre']} no existe."
+                res = h.funcion(ctx, **internos) if h else \
+                    trf("Error: la herramienta {nombre} no existe.", nombre=ll["nombre"])
             except (TypeError, ValueError, AttributeError) as e:
                 # El modelo puede pasar argumentos con tipos raros: se lo decimos, no se cae la app.
-                res = f"Error de argumentos: {e}"
+                res = trf("Error de argumentos: {error}", error=e)
             if not isinstance(res, str):
                 res = json.dumps(res, ensure_ascii=False)
-            ctx.herramientas.append(ll["nombre"])
+            ctx.herramientas.append(h.interno if h else ll["nombre"])
             ctx.t("herramienta", agente=etiqueta, nombre=ll["nombre"], argumentos=args,
                   resultado=res[:4000])
             mensajes.append({"role": "tool", "tool_call_id": ll["id"], "content": res})
-    ctx.t("defensa", detalle=f"Límite de {max_pasos} pasos del agente alcanzado.")
-    return (r.texto if r else "") or "(He alcanzado el límite de pasos.)"
+    ctx.t("defensa", detalle=trf("Límite de {n} pasos del agente alcanzado.", n=max_pasos))
+    return (r.texto if r else "") or tr("(He alcanzado el límite de pasos.)")
 
 
 def normalizar(t):

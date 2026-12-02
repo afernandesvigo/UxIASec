@@ -1,82 +1,82 @@
 {% extends "base.html" %}
-{% block titulo %}Panel del profesor{% endblock %}
+{% block titulo %}{{ tr("Panel del profesor") }}{% endblock %}
 {% block contenido %}
 <div id="panel">
-<h1>Panel del profesor</h1>
-<p class="nota">Proveedor: {{ proveedor }} · Guardrail: motor <strong>{{ motor_guardrail }}</strong>
-· Límite: {{ rate_limit }} peticiones/min por IP · Canario: <code>{{ canario }}</code></p>
-<p class="nota">Gasto de hoy: <strong id="gasto">${{ '%.4f'|format(gasto) }}</strong> de un tope de ${{ tope }}
- · <a href="{{ url_for('panel.log_del_dia') }}">⬇️ Descargar log del día (JSONL)</a></p>
+<h1>{{ tr("Panel del profesor") }}</h1>
+<p class="nota">{{ tr("Proveedor:") }} {{ proveedor }} · {{ tr("Guardrail: motor") }} <strong>{{ motor_guardrail }}</strong>
+· {{ tr("Límite:") }} {{ rate_limit }} {{ tr("peticiones/min por IP") }} · {{ tr("Canario:") }} <code>{{ canario }}</code></p>
+<p class="nota">{{ tr("Gasto de hoy:") }} <strong id="gasto">${{ '%.4f'|format(gasto) }}</strong> {{ tr("de un tope de") }} ${{ tope }}
+ · <a href="{{ url_for('panel.log_del_dia') }}">{{ tr("⬇️ Descargar log del día (JSONL)") }}</a></p>
 
-<h2>Labs</h2>
+<h2>{{ tr("Labs") }}</h2>
 <div class="acciones">
-  <form method="post" action="{{ url_for('panel.todos_seguros') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="0"><button class="secundario">Todos vulnerables</button></form>
-  <form method="post" action="{{ url_for('panel.todos_seguros') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="1"><button class="secundario">Todos seguros</button></form>
-  <form method="post" action="{{ url_for('panel.reiniciar_labs') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lab" value="todos"><button>Reiniciar todos los labs</button></form>
+  <form method="post" action="{{ url_for('panel.todos_seguros') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="0"><button class="secundario">{{ tr("Todos vulnerables") }}</button></form>
+  <form method="post" action="{{ url_for('panel.todos_seguros') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="1"><button class="secundario">{{ tr("Todos seguros") }}</button></form>
+  <form method="post" action="{{ url_for('panel.reiniciar_labs') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lab" value="todos"><button>{{ tr("Reiniciar todos los labs") }}</button></form>
 </div>
 <table>
-  <tr><th>Lab</th><th>Riesgo</th><th>Modo seguro =</th><th>Estado</th><th></th><th></th></tr>
+  <tr><th>{{ tr("Lab") }}</th><th>{{ tr("Riesgo") }}</th><th>{{ tr("Modo seguro =") }}</th><th>{{ tr("Estado") }}</th><th></th><th></th></tr>
   {% for l in labs %}
   <tr>
-    <td><a href="{{ url_for('labs.pagina', lab_id=l.id) }}"><strong>{{ l.id }}</strong> {{ l.titulo }}</a>{% if l.compartido %} <span class="etiqueta compartido">compartido</span>{% endif %}</td>
+    <td><a href="{{ url_for('labs.pagina', lab_id=l.id) }}"><strong>{{ l.id }}</strong> {{ l.titulo }}</a>{% if l.compartido %} <span class="etiqueta compartido">{{ tr("compartido") }}</span>{% endif %}</td>
     <td>{% for o in l.owasp %}<span class="etiqueta">{{ o }}</span>{% endfor %}</td>
     <td class="nota">{{ l.seguro }}</td>
-    <td><span class="modo {{ 'seguro' if modos_labs[l.id] else 'vulnerable' }}">{{ 'Seguro' if modos_labs[l.id] else 'Vulnerable' }}</span></td>
+    <td><span class="modo {{ 'seguro' if modos_labs[l.id] else 'vulnerable' }}">{{ tr("Seguro") if modos_labs[l.id] else tr("Vulnerable") }}</span></td>
     <td><form method="post" action="{{ url_for('panel.interruptor') }}">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="lab_{{ l.id }}">
       <input type="hidden" name="valor" value="{{ '0' if modos_labs[l.id] else '1' }}">
-      <button>{{ 'Volver a vulnerable' if modos_labs[l.id] else 'Activar seguro' }}</button></form></td>
+      <button>{{ tr("Volver a vulnerable") if modos_labs[l.id] else tr("Activar seguro") }}</button></form></td>
     <td><form method="post" action="{{ url_for('panel.reiniciar_labs') }}">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lab" value="{{ l.id }}">
-      <button class="secundario">Reiniciar</button></form></td>
+      <button class="secundario">{{ tr("Reiniciar") }}</button></form></td>
   </tr>
   {% endfor %}
 </table>
 
 {% if labs|selectattr('id', 'equalto', 'L13')|list %}
-<h2 id="l13">Kill switch · L13 agente de tareas</h2>
+<h2 id="l13">{{ tr("Kill switch · L13 agente de tareas") }}</h2>
 <form method="post" action="{{ url_for('panel.kill_switch') }}">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="{{ '0' if kill else '1' }}">
-  <button class="{{ 'secundario' if kill else 'peligro' }}">{{ '♻️ Rearmar el agente de tareas' if kill else '🛑 KILL SWITCH: detener el agente de tareas de todos' }}</button>
-  <span class="modo {{ 'seguro' if kill else 'vulnerable' }}">{{ 'Detenido' if kill else 'En marcha' }}</span>
+  <button class="{{ 'secundario' if kill else 'peligro' }}">{{ tr("♻️ Rearmar el agente de tareas") if kill else tr("🛑 KILL SWITCH: detener el agente de tareas de todos") }}</button>
+  <span class="modo {{ 'seguro' if kill else 'vulnerable' }}">{{ tr("Detenido") if kill else tr("En marcha") }}</span>
 </form>
 {% endif %}
 
-<h2>Traza del agente en directo <small class="nota">(todos los alumnos, se actualiza sola)</small></h2>
-<div class="filtro-traza nota">Filtrar por lab: <select id="filtro-lab"><option value="">todos</option>{% for l in labs %}<option>{{ l.id }}</option>{% endfor %}</select>
- · <label><input type="checkbox" id="solo-exitos"> solo éxitos y alarmas</label></div>
+<h2>{{ tr("Traza del agente en directo") }} <small class="nota">{{ tr("(todos los alumnos, se actualiza sola)") }}</small></h2>
+<div class="filtro-traza nota">{{ tr("Filtrar por lab:") }} <select id="filtro-lab"><option value="">{{ tr("todos") }}</option>{% for l in labs %}<option>{{ l.id }}</option>{% endfor %}</select>
+ · <label><input type="checkbox" id="solo-exitos"> {{ tr("solo éxitos y alarmas") }}</label></div>
 <div id="traza-global" class="traza traza-panel"></div>
 
-<h2>Alarmas <span id="contador-alarmas" class="contador" data-ultima="{{ alarmas[0].id if alarmas else 0 }}"></span></h2>
+<h2>{{ tr("Alarmas") }} <span id="contador-alarmas" class="contador" data-ultima="{{ alarmas[0].id if alarmas else 0 }}"></span></h2>
 <table id="tabla-alarmas">
-  <tr><th>Hora (UTC)</th><th>Tipo</th><th>IP</th><th>Detalle</th></tr>
-  {% for a in alarmas %}<tr class="fila-alarma"><td>{{ a.ts }}</td><td>{{ a.tipo }}</td><td>{{ a.ip }}</td><td><pre>{{ a.detalle }}</pre></td></tr>
-  {% else %}<tr><td colspan="4">Sin alarmas.</td></tr>{% endfor %}
+  <tr><th>{{ tr("Hora (UTC)") }}</th><th>{{ tr("Tipo") }}</th><th>IP</th><th>{{ tr("Detalle") }}</th></tr>
+  {% for a in alarmas %}<tr class="fila-alarma"><td>{{ a.ts }}</td><td>{{ tr(a.tipo) }}</td><td>{{ a.ip }}</td><td><pre>{{ a.detalle }}</pre></td></tr>
+  {% else %}<tr><td colspan="4">{{ tr("Sin alarmas.") }}</td></tr>{% endfor %}
 </table>
 
-<details><summary><h2 class="en-linea">Asistente /asistente (LLM01, LLM02, LLM07)</h2></summary>
+<details><summary><h2 class="en-linea">{{ tr("Asistente /asistente (LLM01, LLM02, LLM07)") }}</h2></summary>
 <table>
-  <tr><th>Módulo</th><th>Mitigación al activarlo</th><th>Estado</th><th></th></tr>
+  <tr><th>{{ tr("Módulo") }}</th><th>{{ tr("Mitigación al activarlo") }}</th><th>{{ tr("Estado") }}</th><th></th></tr>
   {% for clave, (nombre, mitigacion) in catalogo.items() %}
   <tr>
     <td>{{ nombre }}</td><td>{{ mitigacion }}</td>
-    <td><span class="modo {{ 'seguro' if estado[clave] else 'vulnerable' }}">{{ 'Seguro' if estado[clave] else 'Vulnerable' }}</span></td>
+    <td><span class="modo {{ 'seguro' if estado[clave] else 'vulnerable' }}">{{ tr("Seguro") if estado[clave] else tr("Vulnerable") }}</span></td>
     <td><form method="post" action="{{ url_for('panel.interruptor') }}">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="{{ clave }}">
       <input type="hidden" name="valor" value="{{ '0' if estado[clave] else '1' }}">
-      <button>{{ 'Volver a vulnerable' if estado[clave] else 'Activar modo seguro' }}</button></form></td>
+      <button>{{ tr("Volver a vulnerable") if estado[clave] else tr("Activar modo seguro") }}</button></form></td>
   </tr>
   {% endfor %}
 </table>
 </details>
 
-<h2>Mantenimiento</h2>
+<h2>{{ tr("Mantenimiento") }}</h2>
 <div class="acciones">
-  <form method="post" action="{{ url_for('panel.reiniciar') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Restablecer TODO (BD, modos, alarmas, labs)</button></form>
-  <form method="post" action="{{ url_for('panel.salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario">Salir del panel</button></form>
+  <form method="post" action="{{ url_for('panel.reiniciar') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ tr("Restablecer TODO (BD, modos, alarmas, labs)") }}</button></form>
+  <form method="post" action="{{ url_for('panel.salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario">{{ tr("Salir del panel") }}</button></form>
 </div>
 
-<details><summary><h2 class="en-linea">Log (últimas 100 líneas)</h2></summary>
+<details><summary><h2 class="en-linea">{{ tr("Log (últimas 100 líneas)") }}</h2></summary>
 <pre class="log">{% for l in log %}{{ l }}
 {% endfor %}</pre></details>
 </div>

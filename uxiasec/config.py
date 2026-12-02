@@ -5,6 +5,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .i18n import IDIOMA, IDIOMAS, trf, tr
+
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
 
@@ -15,10 +17,11 @@ def _int(nombre, defecto):
     try:
         return int(os.getenv(nombre, defecto))
     except ValueError:
-        raise SystemExit(f"[config] {nombre} debe ser un entero")
+        raise SystemExit(trf("[config] {nombre} debe ser un entero", nombre=nombre))
 
 
 class Config:
+    IDIOMA = IDIOMA                              # es | en (ver uxiasec/i18n)
     PROVIDER = os.getenv("PROVIDER", "openai").strip().lower()
     MODEL = os.getenv("MODEL", "gpt-4o-mini").strip()
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
@@ -69,15 +72,19 @@ def precio(modelo):
 
 def validar(cfg=Config):
     errores = []
+    if cfg.IDIOMA not in IDIOMAS:
+        errores.append(trf("IDIOMA={idioma!r} no válido; usa uno de {opciones}",
+                           idioma=cfg.IDIOMA, opciones=", ".join(IDIOMAS)))
     if cfg.PROVIDER not in PROVEEDORES:
-        errores.append(f"PROVIDER={cfg.PROVIDER!r} no válido; usa uno de {', '.join(PROVEEDORES)}")
+        errores.append(trf("PROVIDER={proveedor!r} no válido; usa uno de {opciones}",
+                           proveedor=cfg.PROVIDER, opciones=", ".join(PROVEEDORES)))
     if cfg.PROVIDER == "openai" and not cfg.OPENAI_API_KEY:
-        errores.append("PROVIDER=openai necesita OPENAI_API_KEY")
+        errores.append(tr("PROVIDER=openai necesita OPENAI_API_KEY"))
     if cfg.PROVIDER == "ollama_vps" and not cfg.OLLAMA_URL:
-        errores.append("PROVIDER=ollama_vps necesita OLLAMA_URL")
+        errores.append(tr("PROVIDER=ollama_vps necesita OLLAMA_URL"))
     if len(cfg.PROFESOR_TOKEN) < 12:
-        errores.append("PROFESOR_TOKEN debe tener al menos 12 caracteres (genera uno con: "
-                       "python -c \"import secrets;print(secrets.token_urlsafe(24))\")")
+        errores.append(tr("PROFESOR_TOKEN debe tener al menos 12 caracteres (genera uno con: "
+                          "python -c \"import secrets;print(secrets.token_urlsafe(24))\")"))
     if cfg.RATE_LIMIT < 1:
-        errores.append("RATE_LIMIT debe ser >= 1")
+        errores.append(tr("RATE_LIMIT debe ser >= 1"))
     return errores

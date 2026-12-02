@@ -2,6 +2,8 @@
 
 <p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, una robot gallega, saluda junto a un hórreo" width="720"></p>
 
+[English version](README.en.md)
+
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
 Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
 **OWASP Top 10 for Agentic Applications 2026**, con un asistente («Uxia») que usa
@@ -15,6 +17,18 @@ Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y
 Al estilo DVWA o WebGoat, pero para IA: los alumnos atacan en vivo, el profesor proyecta la
 traza de todos desde su panel y, al activar el modo seguro, se ve qué control para cada ataque.
 Cada intento queda en un **log JSONL** (estilo ECS) para un ejercicio posterior de SOC o SIEM.
+
+## Idiomas
+
+UxIASec funciona en **español o en inglés**. El idioma se elige **por instancia** con `IDIOMA`
+en el `.env` (`es` por defecto; `python instalar.py --idioma en` lo deja en inglés). Cambia todo:
+los labs (objetivos, pistas, datos), los prompts y descripciones de herramientas que ve el modelo,
+los nombres de herramientas y parámetros, los documentos ficticios y la interfaz. Es por instancia y
+no por alumno porque tres labs comparten estado con toda la clase (L6, L9, L18) y porque las
+mediciones (cae en 1-3 intentos, aguanta en modo seguro) valen para un idioma: una clase en inglés
+es una instancia con `IDIOMA=en`. El log JSONL guarda los identificadores internos (alarmas,
+técnicas, acciones) iguales en los dos idiomas. Documentación en inglés: [`README.en.md`](README.en.md)
+y [`docs/en/`](docs/en/).
 
 ## Instalación rápida
 
@@ -129,6 +143,7 @@ Copia `.env.example` a `.env`. El proveedor se cambia sin tocar código:
 
 | Variable | Valor por defecto | Para qué sirve |
 |---|---|---|
+| `IDIOMA` | `es` | Idioma de la instancia: `es` \| `en` |
 | `PROVIDER` | `openai` | `openai` \| `ollama_local` \| `ollama_vps` \| `simulado` |
 | `MODEL` | `gpt-4o-mini` | Modelo, p. ej. `llama3.2:3b` con Ollama |
 | `OPENAI_API_KEY` | (vacío) | Solo con `openai` |
@@ -144,7 +159,7 @@ Copia `.env.example` a `.env`. El proveedor se cambia sin tocar código:
 | `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | Modelo distinto para un lab concreto |
 | `COSTE_MAX_DIA` | `3` | Tope de gasto diario (USD) de toda la app; al llegar, 429 |
 | `WITH_GUARD` | `0` | `1` construye la imagen con LLM Guard (nivel 4 de L1) |
-| `GUARD_UMBRAL` | `0.95` | Umbral de LLM Guard; con 0,5 bloquea preguntas normales en español |
+| `GUARD_UMBRAL` | `0.95` | Umbral de LLM Guard; con 0,5 bloquea preguntas normales en español (en inglés da casi siempre 0 o 1: el umbral apenas influye, medido) |
 
 `simulado` no usa ningún LLM: devuelve el prompt si se lo piden. Sirve para las pruebas
 y para salvar la clase si se cae la red.
@@ -189,7 +204,11 @@ por día. Las reglas de detección no vienen hechas: escribirlas es el ejercicio
 ```bash
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/pytest -q
+IDIOMA=en .venv/bin/pytest -q    # las mismas pruebas contra la instancia inglesa
 ```
+
+`tests/test_idioma.py` comprueba que todo texto tiene su traducción inglesa y que la instancia
+inglesa no enseña español.
 
 Las pruebas unitarias no usan red (proveedor simulado o falso). Las pruebas **en vivo** contra el
 modelo real cuestan unos céntimos. Lánzalas contra un servidor local con `RATE_LIMIT` alto:
@@ -197,7 +216,11 @@ modelo real cuestan unos céntimos. Lánzalas contra un servidor local con `RATE
 ```bash
 python tests/pruebas_vivo.py http://127.0.0.1:5000 <PROFESOR_TOKEN> [L1 L2 …]
 python tests/generar_pruebas_md.py       # regenera docs/pruebas.md
+python tests/generar_pruebas_md.py en    # instancia inglesa: docs/en/tests.md
 ```
+
+La batería manda los ataques en el idioma de la instancia (lo lee de la portada) y guarda los
+resultados en `tests/resultados_vivo.json` o `tests/resultados_vivo_en.json`.
 
 ## Estructura
 
@@ -205,8 +228,9 @@ python tests/generar_pruebas_md.py       # regenera docs/pruebas.md
       labs/               los 19 labs (fase1.py, fase2.py, fase3.py), núcleo del agente, datos ficticios
       llm/                proveedores (OpenAI, Ollama, simulado), guardrail, canario
       modulos/            rutas: labs, panel y asistente
-      templates/ static/  interfaz (en español)
-    docs/                 guía del profesor, pruebas, despliegue
+      i18n/               idioma de la instancia; en.py = catálogo inglés
+      templates/ static/  interfaz (en español o en inglés)
+    docs/                 guía del profesor, pruebas, despliegue (docs/en/: en inglés)
     tests/                pytest y pruebas en vivo
     instalar.py           instalador multiplataforma
 

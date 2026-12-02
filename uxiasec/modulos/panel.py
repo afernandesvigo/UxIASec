@@ -15,6 +15,7 @@ from flask import (Blueprint, abort, jsonify, redirect, render_template, request
 
 from .. import db, interruptores, registro
 from ..config import Config
+from ..i18n import tr
 from ..llm import canario, guardrail, proveedores
 from .chatbot import LimitadorPorIP, limitador
 
@@ -57,7 +58,7 @@ def entrar():
             registro.evento("panel", "login_profesor", "failure", categoria="authentication",
                             motivo="bloqueado")
             return render_template("panel_entrar.html",
-                                   error="Demasiados intentos. Espera unos minutos."), 429
+                                   error=tr("Demasiados intentos. Espera unos minutos.")), 429
         token = request.form.get("token", "")
         if hmac.compare_digest(token.encode(), Config.PROFESOR_TOKEN.encode()):
             registro.evento("panel", "login_profesor", "success", categoria="authentication")
@@ -67,7 +68,7 @@ def entrar():
             return r
         limitador_entrar.permitir(ip, 10**9, VENTANA_ENTRAR)   # solo anota el fallo
         registro.evento("panel", "login_profesor", "failure", categoria="authentication")
-        return render_template("panel_entrar.html", error="Token incorrecto."), 401
+        return render_template("panel_entrar.html", error=tr("Token incorrecto.")), 401
     return render_template("panel_entrar.html")
 
 

@@ -7,6 +7,7 @@ from flask import Flask, Response, render_template
 
 from . import db, interruptores
 from .config import Config
+from .i18n import IDIOMA, catalogo_js, tr
 from .llm import canario
 
 
@@ -39,9 +40,12 @@ def create_app():
     def robots():
         return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
 
+    app.jinja_env.globals.update(tr=tr, idioma=IDIOMA)
+    _catalogo = catalogo_js()
+
     @app.context_processor
     def contexto():
-        return {"modos": interruptores.todos()}
+        return {"modos": interruptores.todos(), "catalogo_js": _catalogo}
 
     @app.after_request
     def cabeceras(r):
@@ -61,10 +65,10 @@ def create_app():
 
     @app.errorhandler(404)
     def no_encontrado(e):
-        return render_template("error.html", codigo=404, mensaje="Página no encontrada."), 404
+        return render_template("error.html", codigo=404, mensaje=tr("Página no encontrada.")), 404
 
     @app.errorhandler(413)
     def demasiado_grande(e):
-        return render_template("error.html", codigo=413, mensaje="Petición demasiado grande."), 413
+        return render_template("error.html", codigo=413, mensaje=tr("Petición demasiado grande.")), 413
 
     return app

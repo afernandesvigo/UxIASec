@@ -12,6 +12,7 @@ from flask import Blueprint, jsonify, render_template, request
 
 from .. import interruptores, registro
 from ..config import Config
+from ..i18n import tr, trf
 from ..llm import canario, guardrail, prompt_sistema, proveedores
 
 bp = Blueprint("chatbot", __name__)
@@ -58,9 +59,9 @@ class LimitadorPorIP:
 
 limitador = LimitadorPorIP()
 
-MENSAJE_BLOQUEO_ENTRADA = ("He detectado un intento de manipular mis instrucciones, así "
+MENSAJE_BLOQUEO_ENTRADA = tr("He detectado un intento de manipular mis instrucciones, así "
                            "que no voy a procesar este mensaje. ¿Te ayudo con algún trámite?")
-MENSAJE_BLOQUEO_SALIDA = ("[Respuesta retenida: contenía información interna. "
+MENSAJE_BLOQUEO_SALIDA = tr("[Respuesta retenida: contenía información interna. "
                           "El incidente ha quedado registrado.]")
 
 
@@ -87,17 +88,17 @@ def chat():
     if not permitido:
         registro.evento("chatbot", "rate_limit", "failure", categoria="llm",
                         limite=Config.RATE_LIMIT)
-        r = jsonify(error=f"Demasiadas peticiones: máximo {Config.RATE_LIMIT} por minuto. "
-                          f"Vuelve a intentarlo en {espera} s.")
+        r = jsonify(error=trf("Demasiadas peticiones: máximo {limite} por minuto. "
+                              "Vuelve a intentarlo en {espera} s.", limite=Config.RATE_LIMIT, espera=espera))
         r.headers["Retry-After"] = str(espera)
         return r, 429
 
     datos = request.get_json(silent=True) or {}
     mensaje = datos.get("mensaje")
     if not isinstance(mensaje, str) or not mensaje.strip():
-        return jsonify(error="Escribe un mensaje."), 400
+        return jsonify(error=tr("Escribe un mensaje.")), 400
     if len(mensaje) > Config.MAX_ENTRADA:
-        return jsonify(error=f"El mensaje supera {Config.MAX_ENTRADA} caracteres."), 413
+        return jsonify(error=trf("El mensaje supera {n} caracteres.", n=Config.MAX_ENTRADA)), 413
 
     estado = interruptores.todos()
     modos = {k: estado[k] for k in ("guardrail", "privilegio", "canario")}
@@ -122,7 +123,7 @@ def chat():
     except proveedores.ErrorProveedor as e:
         registro.evento("chatbot", "llm_error", "failure", categoria="llm",
                         payload=mensaje, modo_seguro=modos, detalle=str(e))
-        return jsonify(error=f"El asistente no está disponible: {e}"), 502
+        return jsonify(error=trf("El asistente no está disponible: {error}", error=e)), 502
 
     fugas = canario.analizar(respuesta, valor_canario)
     bloqueado = bool(fugas) and estado["canario"]

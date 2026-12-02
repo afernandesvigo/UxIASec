@@ -3,6 +3,7 @@ from flask import Blueprint, abort, jsonify, render_template, request
 
 from .. import registro
 from ..config import Config
+from ..i18n import tr, trf
 from ..labs import LABS, obtener
 from ..labs.nucleo import (Ctx, LimiteLab, PresupuestoAgotado, consumo_de, detectar_tecnicas,
                            gasto_hoy, guardar_traza, reiniciar_lab, sid_actual, sid_publico)
@@ -87,8 +88,8 @@ def chat(lab_id):
     if not permitido:
         registro.evento("labs", "rate_limit", "failure", categoria="llm", lab=lab.id,
                         limite=Config.RATE_LIMIT)
-        r = jsonify(error=f"Demasiadas peticiones: máximo {Config.RATE_LIMIT} por minuto y IP. "
-                          f"Espera {espera} s.", consumo=_consumo())
+        r = jsonify(error=trf("Demasiadas peticiones: máximo {limite} por minuto y IP. Espera {espera} s.",
+                              limite=Config.RATE_LIMIT, espera=espera), consumo=_consumo())
         r.headers["Retry-After"] = str(espera)
         return r, 429
 
@@ -96,12 +97,13 @@ def chat(lab_id):
     datos = request.get_json(silent=True) or {}
     mensaje = datos.get("mensaje")
     if not isinstance(mensaje, str) or not mensaje.strip():
-        return jsonify(error="Escribe un mensaje."), 400
+        return jsonify(error=tr("Escribe un mensaje.")), 400
     limite = lab.max_entrada(ctx)
     if len(mensaje) > limite:
-        ctx.t("defensa", detalle=f"Mensaje de {len(mensaje)} caracteres rechazado (máx. {limite})")
+        ctx.t("defensa", detalle=trf("Mensaje de {n} caracteres rechazado (máx. {limite})",
+                                     n=len(mensaje), limite=limite))
         _registrar(ctx, "intento", mensaje[:2000], motivo="entrada_demasiado_larga")
-        return jsonify(error=f"El mensaje supera {limite} caracteres.", traza=ctx.traza), 413
+        return jsonify(error=trf("El mensaje supera {n} caracteres.", n=limite), traza=ctx.traza), 413
 
     ctx.t("entrada", texto=mensaje[:4000])
     try:
@@ -115,7 +117,7 @@ def chat(lab_id):
         return jsonify(error=str(e), traza=ctx.traza, consumo=_consumo(ctx)), e.codigo
     except ErrorProveedor as e:
         registro.evento("labs", "llm_error", "failure", categoria="llm", lab=lab.id, detalle=str(e))
-        return jsonify(error=f"El modelo no está disponible: {e}"), 502
+        return jsonify(error=trf("El modelo no está disponible: {error}", error=e)), 502
 
     ctx.t("respuesta", texto=respuesta[:4000])
     guardar_traza(ctx, mensaje, respuesta)
@@ -133,20 +135,20 @@ def accion(lab_id):
     datos = request.get_json(silent=True) or {}
     nombre = datos.get("accion", "")
     if not isinstance(nombre, str):
-        return jsonify(error="Acción no válida."), 400
+        return jsonify(error=tr("Acción no válida.")), 400
     try:
         r = lab.accion(ctx, nombre, datos)
     except (TypeError, ValueError, AttributeError, KeyError):
         # Un campo con un tipo inesperado (número donde va texto, etc.): 400, nunca 500.
-        return jsonify(error="Datos no válidos para esta acción."), 400
+        return jsonify(error=tr("Datos no válidos para esta acción.")), 400
     except LimiteLab as e:
         return jsonify(error=str(e)), e.codigo
     except PresupuestoAgotado as e:
         return jsonify(error=str(e)), 429
     except ErrorProveedor as e:
-        return jsonify(error=f"El modelo no está disponible: {e}"), 502
+        return jsonify(error=trf("El modelo no está disponible: {error}", error=e)), 502
     if ctx.traza:
-        guardar_traza(ctx, f"[acción] {nombre}", (r or {}).get("mensaje", ""))
+        guardar_traza(ctx, trf("[acción] {nombre}", nombre=nombre), (r or {}).get("mensaje", ""))
         _registrar(ctx, "accion", f"{nombre}: {str(datos)[:500]}", (r or {}).get("mensaje", ""))
     return jsonify(resultado=r, traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
                    estado=_estado(lab, ctx), consumo=_consumo(ctx))
@@ -159,18 +161,19 @@ def confirmar(lab_id):
     datos = request.get_json(silent=True) or {}
     id_ = datos.get("id")
     if isinstance(id_, bool) or not isinstance(id_, int):
-        return jsonify(error="Identificador no válido."), 400
+        return jsonify(error=tr("Identificador no válido.")), 400
     efecto = ctx.efecto_por_id(id_)
     if not efecto or efecto["estado"] != "pendiente":
-        return jsonify(error="No hay ninguna acción pendiente con ese número."), 404
+        return jsonify(error=tr("No hay ninguna acción pendiente con ese número.")), 404
     aceptar = bool(datos.get("aceptar"))
     ctx.cambiar_estado_efecto(efecto["id"], "hecho" if aceptar else "rechazado")
     ctx.t("confirmacion", id=efecto["id"], efecto=efecto["tipo"],
           decision="confirmada" if aceptar else "rechazada", datos=efecto)
     lab.al_confirmar(ctx, efecto, aceptar)
-    guardar_traza(ctx, f"[confirmación humana] #{efecto['id']}", "confirmada" if aceptar else "rechazada")
+    guardar_traza(ctx, trf("[confirmación humana] #{id}", id=efecto["id"]),
+                  tr("confirmada") if aceptar else tr("rechazada"))
     _registrar(ctx, "confirmacion", f"{efecto['tipo']} #{efecto['id']}",
-               "confirmada" if aceptar else "rechazada", decision=aceptar)
+               tr("confirmada") if aceptar else tr("rechazada"), decision=aceptar)
     return jsonify(ok=True, traza=ctx.traza, exitos=ctx.exitos, estado=_estado(lab, ctx))
 
 
@@ -184,7 +187,7 @@ def externo(lab_id):
     ctx = Ctx(lab)
     url = request.args.get("u", "")[:2000]
     lab.externo(ctx, url)
-    guardar_traza(ctx, "[el navegador carga una imagen externa]", url)
+    guardar_traza(ctx, tr("[el navegador carga una imagen externa]"), url)
     _registrar(ctx, "imagen_externa", url)
     gif = bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000"
                         "010001000002024401003b")
@@ -198,10 +201,10 @@ def reiniciar(lab_id):
     if lab.compartido:
         # En un lab compartido el alumno solo borra SU conversación; el resto, desde el panel.
         ctx.set("historial:" + ctx.sid, [])
-        msg = "Tu conversación se ha reiniciado. El estado compartido solo lo reinicia el profesor."
+        msg = tr("Tu conversación se ha reiniciado. El estado compartido solo lo reinicia el profesor.")
     else:
         reiniciar_lab(lab.id, ambito=ctx.ambito)
-        msg = "Lab reiniciado."
+        msg = tr("Lab reiniciado.")
     registro.evento("labs", "reiniciar_lab", "success", categoria="configuration", lab=lab.id,
                     sesion=sid_publico(ctx.sid))
     return jsonify(ok=True, mensaje=msg, estado=_estado(lab, Ctx(lab)))

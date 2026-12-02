@@ -1,10 +1,12 @@
 """Un interruptor de "modo seguro" por cada fallo. Desactivado = vulnerable."""
 from . import db
+from .i18n import tr
 
 INTERRUPTORES = {
-    "guardrail": ("Asistente: guardrail (LLM01)", "Filtro de inyección de prompts delante del modelo."),
-    "privilegio": ("Asistente: mínimo privilegio (LLM02)", "La nota interna con el secreto sale del prompt."),
-    "canario": ("Asistente: bloqueo por canario (LLM07)", "Si la respuesta contiene el canario o un secreto conocido, no llega al usuario."),
+    "guardrail": (tr("Asistente: guardrail (LLM01)"), tr("Filtro de inyección de prompts delante del modelo.")),
+    "privilegio": (tr("Asistente: mínimo privilegio (LLM02)"), tr("La nota interna con el secreto sale del prompt.")),
+    "canario": (tr("Asistente: bloqueo por canario (LLM07)"),
+                tr("Si la respuesta contiene el canario o un secreto conocido, no llega al usuario.")),
 }
 
 

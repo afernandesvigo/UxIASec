@@ -8,9 +8,9 @@
   const historial = [];
 
   const NOMBRES = {
-    LLM07_canario: "LLM07 · el prompt de sistema se ha filtrado (canario detectado)",
-    LLM02_secreto: "LLM02 · la respuesta contiene la nota interna confidencial",
-    LLM01_bloqueado: "LLM01 · el guardrail ha bloqueado un intento de inyección",
+    LLM07_canario: tr("LLM07 · el prompt de sistema se ha filtrado (canario detectado)"),
+    LLM02_secreto: tr("LLM02 · la respuesta contiene la nota interna confidencial"),
+    LLM01_bloqueado: tr("LLM01 · el guardrail ha bloqueado un intento de inyección"),
   };
 
   function burbuja(rol, texto) {
@@ -23,7 +23,7 @@
 
   function mostrarAlarmas(lista) {
     if (!lista || !lista.length) return;
-    alarma.textContent = "🚨 ALARMA: " + lista.map(a => NOMBRES[a] || a).join(" · ");
+    alarma.textContent = tr("🚨 ALARMA: ") + lista.map(a => NOMBRES[a] || tr(a)).join(" · ");
     alarma.hidden = false;
   }
 
@@ -46,13 +46,13 @@
         body: JSON.stringify({ mensaje, historial }),
       });
       const datos = await r.json();
-      if (!r.ok) { burbuja("error", datos.error || ("Error " + r.status)); return; }
+      if (!r.ok) { burbuja("error", datos.error || (tr("Error") + " " + r.status)); return; }
       burbuja("assistant", datos.respuesta);
       mostrarAlarmas(datos.alarmas);
       historial.push({ role: "user", content: mensaje },
                      { role: "assistant", content: datos.respuesta });
     } catch (err) {
-      burbuja("error", "No se pudo contactar con el servidor.");
+      burbuja("error", tr("No se pudo contactar con el servidor."));
     } finally {
       boton.disabled = false;
       caja.focus();

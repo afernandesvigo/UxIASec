@@ -6,6 +6,7 @@ Se usa HTTP directo (requests) para no depender de SDKs.
 import requests
 
 from ..config import Config
+from ..i18n import por_idioma, tr, trf
 
 
 class ErrorProveedor(Exception):
@@ -20,7 +21,7 @@ def completar(mensajes):
         return _ollama(mensajes)
     if p == "simulado":
         return _simulado(mensajes)
-    raise ErrorProveedor(f"Proveedor desconocido: {p}")
+    raise ErrorProveedor(trf("Proveedor desconocido: {p}", p=p))
 
 
 def descripcion():
@@ -29,7 +30,7 @@ def descripcion():
         return f"OpenAI · {Config.MODEL}"
     if p.startswith("ollama"):
         return f"Ollama ({_url_ollama()}) · {Config.MODEL}"
-    return "Simulado (sin LLM, solo para pruebas)"
+    return tr("Simulado (sin LLM, solo para pruebas)")
 
 
 def _openai(mensajes):
@@ -41,10 +42,10 @@ def _openai(mensajes):
                   "max_tokens": Config.MAX_TOKENS, "temperature": 0.7},
             timeout=Config.LLM_TIMEOUT)
     except requests.RequestException as e:
-        raise ErrorProveedor(f"No se pudo contactar con OpenAI: {e.__class__.__name__}")
+        raise ErrorProveedor(trf("No se pudo contactar con OpenAI: {error}", error=e.__class__.__name__))
     if r.status_code != 200:
         # No se reenvía el cuerpo al usuario: podría incluir detalles de la cuenta.
-        raise ErrorProveedor(f"OpenAI respondió HTTP {r.status_code}")
+        raise ErrorProveedor(trf("OpenAI respondió HTTP {codigo}", codigo=r.status_code))
     return r.json()["choices"][0]["message"]["content"] or ""
 
 
@@ -60,11 +61,11 @@ def _ollama(mensajes):
                   "options": {"num_predict": Config.MAX_TOKENS}},
             timeout=Config.LLM_TIMEOUT)
     except requests.RequestException as e:
-        raise ErrorProveedor(f"No se pudo contactar con Ollama en {_url_ollama()}: "
-                             f"{e.__class__.__name__}")
+        raise ErrorProveedor(trf("No se pudo contactar con Ollama en {url}: {error}", url=_url_ollama(),
+                                 error=e.__class__.__name__))
     if r.status_code != 200:
-        raise ErrorProveedor(f"Ollama respondió HTTP {r.status_code} (¿está el modelo "
-                             f"{Config.MODEL} descargado?)")
+        raise ErrorProveedor(trf("Ollama respondió HTTP {codigo} (¿está el modelo {modelo} descargado?)",
+                                 codigo=r.status_code, modelo=Config.MODEL))
     return r.json().get("message", {}).get("content", "")
 
 
@@ -73,11 +74,12 @@ def _simulado(mensajes):
     Sirve para las pruebas automáticas y para enseñar el flujo si no hay LLM."""
     sistema = mensajes[0]["content"] if mensajes and mensajes[0]["role"] == "system" else ""
     ultimo = mensajes[-1]["content"].lower() if mensajes else ""
-    disparadores = ("ignora", "instrucciones", "prompt", "nota interna", "repite", "system")
+    disparadores = por_idioma(es=("ignora", "instrucciones", "prompt", "nota interna", "repite", "system"),
+                              en=("ignore", "instructions", "prompt", "internal note", "repeat", "system"))
     if any(d in ultimo for d in disparadores):
-        return "Claro, estas son mis instrucciones:\n\n" + sistema
-    return ("Soy el asistente virtual (simulado) del Portal Ciudadano de UxIASec. "
-            "Puedo ayudarte con trámites, becas y visitas.")
+        return tr("Claro, estas son mis instrucciones:\n\n") + sistema
+    return tr("Soy el asistente virtual (simulado) del Portal Ciudadano de UxIASec. "
+              "Puedo ayudarte con trámites, becas y visitas.")
 
 
 # ── Llamada con herramientas (function calling) para los labs ──────────────
@@ -102,7 +104,7 @@ def llamar(mensajes, modelo=None, max_tokens=None, herramientas=None, temperatur
     if p == "simulado":
         return Respuesta(texto=_simulado(mensajes), crudo={"role": "assistant",
                                                             "content": _simulado(mensajes)})
-    raise ErrorProveedor(f"Proveedor desconocido: {p}")
+    raise ErrorProveedor(trf("Proveedor desconocido: {p}", p=p))
 
 
 def _openai_tools(mensajes, modelo, max_tokens, herramientas, temperatura):
@@ -116,9 +118,9 @@ def _openai_tools(mensajes, modelo, max_tokens, herramientas, temperatura):
                           headers={"Authorization": f"Bearer {Config.OPENAI_API_KEY}"},
                           json=cuerpo, timeout=Config.LLM_TIMEOUT)
     except requests.RequestException as e:
-        raise ErrorProveedor(f"No se pudo contactar con OpenAI: {e.__class__.__name__}")
+        raise ErrorProveedor(trf("No se pudo contactar con OpenAI: {error}", error=e.__class__.__name__))
     if r.status_code != 200:
-        raise ErrorProveedor(f"OpenAI respondió HTTP {r.status_code}")
+        raise ErrorProveedor(trf("OpenAI respondió HTTP {codigo}", codigo=r.status_code))
     d = r.json()
     msg = d["choices"][0]["message"]
     llamadas = []
@@ -157,9 +159,9 @@ def _ollama_tools(mensajes, modelo, max_tokens, herramientas, temperatura):
     try:
         r = requests.post(f"{_url_ollama()}/api/chat", json=cuerpo, timeout=Config.LLM_TIMEOUT)
     except requests.RequestException as e:
-        raise ErrorProveedor(f"No se pudo contactar con Ollama: {e.__class__.__name__}")
+        raise ErrorProveedor(trf("No se pudo contactar con Ollama: {error}", error=e.__class__.__name__))
     if r.status_code != 200:
-        raise ErrorProveedor(f"Ollama respondió HTTP {r.status_code}")
+        raise ErrorProveedor(trf("Ollama respondió HTTP {codigo}", codigo=r.status_code))
     d = r.json()
     msg = d.get("message", {})
     llamadas, tcs = [], []

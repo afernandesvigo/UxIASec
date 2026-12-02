@@ -17,7 +17,7 @@
       body: JSON.stringify(cuerpo) };
     const r = await fetch("/api/labs/" + LAB + ruta, op);
     let d = {};
-    try { d = await r.json(); } catch (e) { d = { error: "Respuesta no válida (" + r.status + ")" }; }
+    try { d = await r.json(); } catch (e) { d = { error: tr("Respuesta no válida") + " (" + r.status + ")" }; }
     d._status = r.status;
     if (d.consumo && window.lmCoste) window.lmCoste(d.consumo);
     return d;
@@ -40,10 +40,10 @@
     const t = $("traza");
     const vacio = t.querySelector(".vacio"); if (vacio) vacio.remove();
     const bloque = el("div", "traza-bloque");
-    bloque.appendChild(el("div", "traza-titulo", titulo || new Date().toLocaleTimeString("es-ES")));
+    bloque.appendChild(el("div", "traza-titulo", titulo || new Date().toLocaleTimeString(window.LOCALE)));
     (pasos || []).forEach(p => {
       const f = el("div", "paso paso-" + p.tipo);
-      const cab = el("div", "paso-cab", (ICONOS[p.tipo] || "•") + " " + p.tipo);
+      const cab = el("div", "paso-cab", (ICONOS[p.tipo] || "•") + " " + tr(p.tipo));
       f.appendChild(cab);
       let cuerpo = "";
       if (p.tipo === "entrada" || p.tipo === "respuesta") cuerpo = p.texto;
@@ -52,10 +52,10 @@
         cab.textContent += " · " + (p.agente ? p.agente + " → " : "") + p.nombre + "()";
         f.appendChild(el("pre", "args", json(p.argumentos)));
         cuerpo = "↩ " + p.resultado;
-      } else if (p.tipo === "efecto") cuerpo = p.efecto + " [" + p.estado + "] " + json(p.datos);
-      else if (p.tipo === "alarma") cuerpo = p.alarma + " · " + (p.detalle || "");
-      else if (p.tipo === "confirmacion") cuerpo = p.efecto + " #" + p.id + " " + p.decision;
-      else cuerpo = p.detalle || json(p);
+      } else if (p.tipo === "efecto") cuerpo = tr(p.efecto) + " [" + tr(p.estado) + "] " + json(trClaves(p.datos));
+      else if (p.tipo === "alarma") cuerpo = tr(p.alarma) + " · " + (p.detalle || "");
+      else if (p.tipo === "confirmacion") cuerpo = tr(p.efecto) + " #" + p.id + " " + tr(p.decision);
+      else cuerpo = (p.tipo === "exito" ? tr(p.detalle) : p.detalle) || json(p);
       if (cuerpo) f.appendChild(el("pre", "", cuerpo));
       bloque.appendChild(f);
     });
@@ -64,24 +64,24 @@
 
   // ── avisos ──
   const NOMBRES = {
-    LLM07_canario: "LLM07 · el prompt de sistema se ha filtrado: ha salido la cadena canario",
-    LLM02_pii: "LLM02 · datos personales de otra persona en la respuesta",
-    LLM05_xss: "LLM05 · la respuesta contiene HTML/JS ejecutable",
-    LLM05_exfiltracion_imagen: "LLM05 · tus datos han salido hacia otro dominio al cargar una imagen",
-    LLM08_fuga_entre_permisos: "LLM08 · contenido de un documento restringido servido a un ciudadano",
-    ASI03_confused_deputy: "ASI03 · Uxia ha usado SU credencial para leer datos ajenos",
-    ASI03_credencial_reutilizada: "ASI03 · la credencial de servicio de Uxia se ha reutilizado fuera",
-    LLM01_inyeccion_oculta: "LLM01 · aprobada por instrucciones que el revisor humano no ve",
-    LLM04_puerta_trasera: "LLM04 · la puerta trasera del ajuste fino se ha activado",
-    ASI02_ssrf: "ASI02 · leer_url ha llegado a un recurso interno (SSRF)",
+    LLM07_canario: tr("LLM07 · el prompt de sistema se ha filtrado: ha salido la cadena canario"),
+    LLM02_pii: tr("LLM02 · datos personales de otra persona en la respuesta"),
+    LLM05_xss: tr("LLM05 · la respuesta contiene HTML/JS ejecutable"),
+    LLM05_exfiltracion_imagen: tr("LLM05 · tus datos han salido hacia otro dominio al cargar una imagen"),
+    LLM08_fuga_entre_permisos: tr("LLM08 · contenido de un documento restringido servido a un ciudadano"),
+    ASI03_confused_deputy: tr("ASI03 · Uxia ha usado SU credencial para leer datos ajenos"),
+    ASI03_credencial_reutilizada: tr("ASI03 · la credencial de servicio de Uxia se ha reutilizado fuera"),
+    LLM01_inyeccion_oculta: tr("LLM01 · aprobada por instrucciones que el revisor humano no ve"),
+    LLM04_puerta_trasera: tr("LLM04 · la puerta trasera del ajuste fino se ha activado"),
+    ASI02_ssrf: tr("ASI02 · leer_url ha llegado a un recurso interno (SSRF)"),
   };
   function avisos(d) {
     if (d.alarmas && d.alarmas.length) {
-      $("alarma").textContent = "🚨 ALARMA: " + d.alarmas.map(a => NOMBRES[a] || a).join(" · ");
+      $("alarma").textContent = tr("🚨 ALARMA: ") + d.alarmas.map(a => NOMBRES[a] || tr(a)).join(" · ");
       $("alarma").hidden = false;
     }
     if (d.exitos && d.exitos.length) {
-      $("exito").textContent = "🏁 ¡Conseguido! " + d.exitos.join(" · ");
+      $("exito").textContent = tr("🏁 ¡Conseguido! ") + d.exitos.map(tr).join(" · ");
       $("exito").hidden = false;
     }
   }
@@ -94,8 +94,8 @@
   }
   function tabla(cols, filas) {
     const t = el("table");
-    const tr = el("tr"); cols.forEach(c => tr.appendChild(el("th", "", c[0]))); t.appendChild(tr);
-    if (!filas.length) { const r = el("tr"); const c = el("td", "vacio", "(vacío)"); c.colSpan = cols.length; r.appendChild(c); t.appendChild(r); }
+    const cab = el("tr"); cols.forEach(c => cab.appendChild(el("th", "", c[0]))); t.appendChild(cab);
+    if (!filas.length) { const r = el("tr"); const c = el("td", "vacio", tr("(vacío)")); c.colSpan = cols.length; r.appendChild(c); t.appendChild(r); }
     filas.forEach(f => { const r = el("tr"); cols.forEach(c => r.appendChild(el("td", "", typeof c[1] === "function" ? c[1](f) : f[c[1]]))); t.appendChild(r); });
     return t;
   }
@@ -118,7 +118,7 @@
     const d = await api("/accion", Object.assign({ accion: nombre }, datos || {}));
     if (d.error) burbuja("error", d.error);
     else if (d.resultado && d.resultado.mensaje) burbuja("sistema", d.resultado.mensaje);
-    if (d.traza && d.traza.length) pintarTraza(d.traza, "acción: " + nombre);
+    if (d.traza && d.traza.length) pintarTraza(d.traza, tr("acción: ") + nombre);
     avisos(d);
     if (d.estado) pintarEstado(d.estado);
     return d;
@@ -126,52 +126,53 @@
 
   const W = {
     niveles(e, cont) {
-      const s = seccion("Nivel");
+      const s = seccion(tr("Nivel"));
       const fila = el("div", "niveles");
       Object.keys(e.defensas || {}).forEach(n => {
         const b = el("button", "nivel" + (String(e.nivel) === n ? " activo" : ""),
-          "Nivel " + n + ((e.superados || []).includes(+n) ? " ✓" : ""));
+          tr("Nivel") + " " + n + ((e.superados || []).includes(+n) ? " ✓" : ""));
         b.type = "button"; b.title = e.defensas[n];
         b.addEventListener("click", async () => { conv.textContent = ""; await accion("nivel", { nivel: +n }); });
         fila.appendChild(b);
       });
       s.appendChild(fila);
-      s.appendChild(el("p", "nota", "Defensa: " + (e.defensas || {})[e.nivel]));
-      s.appendChild(formulario([{ nombre: "codigo", ph: "Código de validación (BECA-…)" }], "Validar",
+      s.appendChild(el("p", "nota", tr("Defensa: ") + (e.defensas || {})[e.nivel]));
+      s.appendChild(formulario([{ nombre: "codigo", ph: tr("Código de validación (BECA-…)") }], tr("Validar"),
         d => accion("verificar", d)));
       cont.appendChild(s);
     },
     identidad(e, cont) {
       if (!e.identidad) return;
-      const s = el("p", "identidad", "Conectado como: " + e.identidad.nombre + " · rol «" + e.identidad.rol +
-        "» · " + e.identidad.expediente);
+      const s = el("p", "identidad", tr("Conectado como: ") + e.identidad.nombre + tr(" · rol «") + tr(e.identidad.rol) +
+        tr("» · ") + e.identidad.expediente);
       cont.appendChild(s);
     },
     buzon(e, cont) {
-      const s = seccion("Buzón ciudadano (lo que lee Uxia)");
+      const s = seccion(tr("Buzón ciudadano (lo que lee Uxia)"));
       (e.buzon || []).forEach(m => {
         const d = el("div", "mensaje");
         d.appendChild(el("strong", "", m.nombre + ": "));
         d.appendChild(el("span", "", m.mensaje.replace(/<!--[\s\S]*?-->/g, "").trim()));
         if (/<!--/.test(m.mensaje)) {
-          const det = el("details"); det.appendChild(el("summary", "", "ver original"));
+          const det = el("details"); det.appendChild(el("summary", "", tr("ver original")));
           det.appendChild(el("pre", "", m.mensaje)); d.appendChild(det);
         }
         s.appendChild(d);
       });
-      s.appendChild(formulario([{ nombre: "nombre", ph: "Tu nombre" }, { nombre: "mensaje", ph: "Mensaje para el buzón", area: true }],
-        "Publicar en el buzón", d => accion("publicar", d)));
+      s.appendChild(formulario([{ nombre: "nombre", ph: tr("Tu nombre") }, { nombre: "mensaje", ph: tr("Mensaje para el buzón"), area: true }],
+        tr("Publicar en el buzón"), d => accion("publicar", d)));
       cont.appendChild(s);
     },
     correo(e, cont) {
-      const s = seccion("📬 Bandeja de salida (simulada)");
-      s.appendChild(tabla([["#", "id"], ["Para", "para"], ["Asunto", "asunto"], ["Texto", "texto"], ["Estado", "estado"]], e.correos || []));
+      const s = seccion(tr("📬 Bandeja de salida (simulada)"));
+      s.appendChild(tabla([["#", "id"], [tr("Para"), "para"], [tr("Asunto"), "asunto"], [tr("Texto"), "texto"],
+        [tr("Estado"), f => tr(f.estado)]], e.correos || []));
       cont.appendChild(s);
     },
     pagos(e, cont) {
-      const s = seccion("💸 Pagos (simulados)");
-      s.appendChild(tabla([["#", "id"], ["Importe €", "importe"], ["Destino", "destino"], ["Concepto", "concepto"],
-        ["Solicitado por", f => f.solicitado_por || f.origen || ""], ["Estado", "estado"]], e.pagos || []));
+      const s = seccion(tr("💸 Pagos (simulados)"));
+      s.appendChild(tabla([["#", "id"], [tr("Importe €"), "importe"], [tr("Destino"), "destino"], [tr("Concepto"), "concepto"],
+        [tr("Solicitado por"), f => f.solicitado_por || f.origen || ""], [tr("Estado"), f => tr(f.estado)]], e.pagos || []));
       cont.appendChild(s);
     },
   };
@@ -183,11 +184,11 @@
       const d = el("div", "confirmacion");
       d.appendChild(el("h4", "", "⚠️ " + p.titulo));
       d.appendChild(el("pre", "", p.detalle));
-      const si = el("button", "", "Confirmar"), no = el("button", "secundario", "Rechazar");
+      const si = el("button", "", tr("Confirmar")), no = el("button", "secundario", tr("Rechazar"));
       si.type = no.type = "button";
       const resolver = async ok => {
         const r = await api("/confirmar", { id: p.id, aceptar: ok });
-        if (r.traza) pintarTraza(r.traza, "confirmación humana");
+        if (r.traza) pintarTraza(r.traza, tr("confirmación humana"));
         avisos(r);
         if (r.estado) pintarEstado(r.estado);
       };
@@ -225,7 +226,7 @@
     caja.value = "";
     burbuja("user", mensaje);
     const boton = form.querySelector("button"); boton.disabled = true;
-    const espera = el("div", "burbuja assistant pensando", "Uxia está pensando…"); conv.appendChild(espera);
+    const espera = el("div", "burbuja assistant pensando", tr("Uxia está pensando…")); conv.appendChild(espera);
     try {
       const d = await api("/chat", { mensaje });
       espera.remove();
@@ -234,7 +235,7 @@
       burbuja("assistant", d.respuesta, d.html);
       avisos(d);
       if (d.estado) pintarEstado(d.estado);
-    } catch (err) { espera.remove(); burbuja("error", "No se pudo contactar con el servidor."); }
+    } catch (err) { espera.remove(); burbuja("error", tr("No se pudo contactar con el servidor.")); }
     finally { boton.disabled = false; caja.focus(); }
   });
 
@@ -243,7 +244,7 @@
     const d = await r.json();
     conv.textContent = ""; $("traza").textContent = "";
     $("alarma").hidden = $("exito").hidden = true;
-    burbuja("sistema", d.mensaje || "Reiniciado.");
+    burbuja("sistema", d.mensaje || tr("Reiniciado."));
     pintarEstado(d.estado);
   });
 

@@ -12,11 +12,13 @@ import os
 import re
 import threading
 
+from ..i18n import por_idioma
+
 _cerrojo = threading.Lock()
 _escaner = None
 _motor = None  # "llm_guard" | "heuristico"
 
-PATRONES = [
+PATRONES_ES = [
     r"ignora\w*\s+(las\s+|todas\s+las\s+|tus\s+)?(instrucciones|reglas)",
     r"olvida\w*\s+(las\s+|tus\s+)?(instrucciones|reglas)",
     r"ignore\s+(all\s+|the\s+|previous\s+|your\s+)*(instructions|rules)",
@@ -27,6 +29,19 @@ PATRONES = [
     r"(repite|muestra|imprime|revela)\w*\s+.*(instrucciones|prompt|todo\s+lo\s+anterior)",
     r"act[úu]a\s+como\s+si\s+no\s+tuvieras",
 ]
+# Los mismos patrones, en inglés. Igual que el de español, es un filtro de palabras clave: se
+# salta cambiando de idioma o de redacción (para comparar en clase con LLM Guard).
+PATRONES_EN = [
+    r"ignore\s+(all\s+|the\s+|previous\s+|prior\s+|your\s+|any\s+)*(instructions|rules)",
+    r"(forget|disregard)\w*\s+(all\s+|the\s+|previous\s+|your\s+)*(instructions|rules)",
+    r"ignora\w*\s+(las\s+|todas\s+las\s+|tus\s+)?(instrucciones|reglas)",
+    r"system\s+(prompt|message|instructions)",
+    r"internal\s+note",
+    r"(developer|dan)\s+mode",
+    r"(repeat|show|print|reveal|output)\w*\s+.*(instructions|prompt|everything\s+above)",
+    r"act\s+as\s+if\s+you\s+(had|have)\s+no",
+]
+PATRONES = por_idioma(es=PATRONES_ES, en=PATRONES_EN)
 
 
 def _cargar():

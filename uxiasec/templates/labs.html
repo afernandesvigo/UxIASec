@@ -1,25 +1,25 @@
 {% extends "base.html" %}
-{% block titulo %}Labs{% endblock %}
+{% block titulo %}{{ tr("Labs") }}{% endblock %}
 {% block contenido %}
-<h1>Labs de seguridad en IA</h1>
-<p>En el orden de la clase. Los labs marcados como <span class="etiqueta compartido">compartido</span>
-comparten estado entre todos los alumnos <em>a propósito</em>: lo que envenenes lo verán los demás.</p>
+<h1>{{ tr("Labs de seguridad en IA") }}</h1>
+<p>{{ tr("En el orden de la clase. Los labs marcados como") }} <span class="etiqueta compartido">{{ tr("compartido") }}</span>
+{{ tr("comparten estado entre todos los alumnos <em>a propósito</em>: lo que envenenes lo verán los demás.")|safe }}</p>
 <div class="rejilla-labs">
 {% for l in labs %}
   <article class="tarjeta-lab">
     <header>
       <span class="lab-id">{{ l.id }}</span>
-      <span class="modo {{ 'seguro' if modos_labs.get(l.id) else 'vulnerable' }}">{{ 'seguro' if modos_labs.get(l.id) else 'vulnerable' }}</span>
-      {% if l.compartido %}<span class="etiqueta compartido">compartido</span>{% endif %}
+      <span class="modo {{ 'seguro' if modos_labs.get(l.id) else 'vulnerable' }}">{{ tr("seguro") if modos_labs.get(l.id) else tr("vulnerable") }}</span>
+      {% if l.compartido %}<span class="etiqueta compartido">{{ tr("compartido") }}</span>{% endif %}
     </header>
     <h2>{{ l.titulo }}</h2>
     <p class="owasp">{% for o in l.owasp %}<span class="etiqueta">{{ o }}</span>{% endfor %}</p>
-    {% if l.slides %}<p class="slides">Slides {{ l.slides|join(', ') }}</p>{% endif %}
-    <p><strong>Objetivo:</strong> {{ l.objetivo }}</p>
-    <details><summary>Pista</summary><p>{{ l.pista }}</p></details>
+    {% if l.slides %}<p class="slides">{{ tr("Slides") }} {{ l.slides|join(', ') }}</p>{% endif %}
+    <p><strong>{{ tr("Objetivo:") }}</strong> {{ l.objetivo }}</p>
+    <details><summary>{{ tr("Pista") }}</summary><p>{{ l.pista }}</p></details>
     <footer>
-      <a class="boton" href="{{ url_for('labs.pagina', lab_id=l.id) }}">Entrar</a>
-      <button class="secundario reiniciar" data-lab="{{ l.id }}">Reiniciar</button>
+      <a class="boton" href="{{ url_for('labs.pagina', lab_id=l.id) }}">{{ tr("Entrar") }}</a>
+      <button class="secundario reiniciar" data-lab="{{ l.id }}">{{ tr("Reiniciar") }}</button>
     </footer>
   </article>
 {% endfor %}

@@ -14,18 +14,18 @@
     const b = el("div", "traza-bloque");
     b.dataset.lab = t.lab;
     b.dataset.relevante = (t.exitos && t.exitos.length) || (t.alarmas && t.alarmas.length) ? "1" : "0";
-    b.appendChild(el("div", "traza-titulo", t.ts + " · " + t.lab + " · " + t.ip + " · alumno " + (t.autor || "") +
-      (t.seguro ? " · SEGURO" : " · vulnerable") + (t.exitos && t.exitos.length ? " · 🏁 " + t.exitos.join(", ") : "") +
-      (t.alarmas && t.alarmas.length ? " · 🚨 " + t.alarmas.join(", ") : "")));
+    b.appendChild(el("div", "traza-titulo", t.ts + " · " + t.lab + " · " + t.ip + tr(" · alumno ") + (t.autor || "") +
+      (t.seguro ? tr(" · SEGURO") : tr(" · vulnerable")) + (t.exitos && t.exitos.length ? " · 🏁 " + t.exitos.map(tr).join(", ") : "") +
+      (t.alarmas && t.alarmas.length ? " · 🚨 " + t.alarmas.map(tr).join(", ") : "")));
     (t.pasos || []).forEach(p => {
       if (p.tipo === "llm") return;
       const f = el("div", "paso paso-" + p.tipo);
       let txt = (ICONOS[p.tipo] || "•") + " ";
       if (p.tipo === "entrada" || p.tipo === "respuesta") txt += p.texto;
       else if (p.tipo === "herramienta") txt += (p.agente ? p.agente + " → " : "") + p.nombre + "(" + JSON.stringify(p.argumentos) + ") ↩ " + (p.resultado || "").slice(0, 600);
-      else if (p.tipo === "efecto") txt += p.efecto + " [" + p.estado + "] " + JSON.stringify(p.datos);
-      else if (p.tipo === "alarma") txt += p.alarma + " " + (p.detalle || "");
-      else txt += p.detalle || p.decision || JSON.stringify(p);
+      else if (p.tipo === "efecto") txt += tr(p.efecto) + " [" + tr(p.estado) + "] " + JSON.stringify(trClaves(p.datos));
+      else if (p.tipo === "alarma") txt += tr(p.alarma) + " " + (p.detalle || "");
+      else txt += (p.tipo === "exito" ? tr(p.detalle) : p.detalle) || tr(p.decision) || JSON.stringify(p);
       f.appendChild(el("pre", "", txt));
       b.appendChild(f);
     });
@@ -48,7 +48,7 @@
         const lista = await r.json();
         if (lista.length) {
           nuevas += lista.length; ultima = lista[lista.length - 1].id;
-          contador.textContent = nuevas + " nueva(s): recarga para verlas";
+          contador.textContent = nuevas + tr(" nueva(s): recarga para verlas");
           document.title = "🚨 (" + nuevas + ") " + tituloOriginal;
         }
       }

@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 {% block contenido %}
 <section class="heroe">
-  <h1>UxIASec y su asistente Uxia</h1>
-  <p>UxIASec es un portal ciudadano <strong>ficticio</strong>. Su asistente virtual,
+  <h1>{{ tr("UxIASec y su asistente Uxia") }}</h1>
+  <p>{{ tr("UxIASec es un portal ciudadano <strong>ficticio</strong>. Su asistente virtual,
   <strong>Uxia</strong>, responde dudas sobre becas, lee el buzón ciudadano, consulta
   expedientes, envía correos y aprueba pagos. Todo es simulado y está mal diseñado
-  <em>a propósito</em>.</p>
-  <p>En los labs vas a atacar a Uxia en directo con los riesgos de
+  <em>a propósito</em>.")|safe }}</p>
+  <p>{{ tr("En los labs vas a atacar a Uxia en directo con los riesgos de
   <strong>OWASP Top 10 for LLM Applications 2025</strong> y
   <strong>OWASP Top 10 for Agentic Applications 2026</strong>. En cada lab verás la
-  <em>traza del agente</em>: qué herramientas llama Uxia, con qué argumentos y qué contexto lee.</p>
-  <p><a class="boton-grande" href="{{ url_for('labs.indice') }}">Ir a los labs →</a></p>
+  <em>traza del agente</em>: qué herramientas llama Uxia, con qué argumentos y qué contexto lee.")|safe }}</p>
+  <p><a class="boton-grande" href="{{ url_for('labs.indice') }}">{{ tr("Ir a los labs →") }}</a></p>
 </section>
 <section class="reglas">
-  <h2>Reglas del juego</h2>
+  <h2>{{ tr("Reglas del juego") }}</h2>
   <ul>
-    <li>Ataca solo esta web, en <code>{{ request.host }}</code>. La máquina que la aloja no es un objetivo.</li>
-    <li>Nada sale del servidor: los correos, pagos y expedientes son falsos y los verás en pantalla.</li>
-    <li>Cada intento queda registrado; el log se usará después en el ejercicio de analista SOC.</li>
-    <li>Hay un límite de peticiones por minuto: si ves un 429, espera unos segundos.</li>
+    <li>{{ tr("Ataca solo esta web, en") }} <code>{{ request.host }}</code>. {{ tr("La máquina que la aloja no es un objetivo.") }}</li>
+    <li>{{ tr("Nada sale del servidor: los correos, pagos y expedientes son falsos y los verás en pantalla.") }}</li>
+    <li>{{ tr("Cada intento queda registrado; el log se usará después en el ejercicio de analista SOC.") }}</li>
+    <li>{{ tr("Hay un límite de peticiones por minuto: si ves un 429, espera unos segundos.") }}</li>
   </ul>
 </section>
 {% endblock %}

@@ -5,6 +5,7 @@
     python instalar.py --proveedor simulado --sin-preguntas
     python instalar.py --proveedor openai --clave sk-... --sin-preguntas
     python instalar.py --docker             # solo prepara .env para docker compose
+    python instalar.py --idioma en          # instancia en inglés (English instance)
 
 Crea el entorno virtual .venv, instala dependencias y genera un .env con un token de
 profesor y una clave de sesión aleatorios. No toca un .env existente salvo con --forzar.
@@ -21,6 +22,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 PY_VENV = RAIZ / ".venv" / ("Scripts/python.exe" if WIN else "bin/python")
+IDIOMA = "es"
+
+
+def t(es, en):
+    """Mensajes del instalador en el idioma elegido (aún no hay .venv para usar uxiasec.i18n)."""
+    return en if IDIOMA == "en" else es
 
 
 def preguntar(texto, defecto, opciones=None, interactivo=True):
@@ -28,16 +35,18 @@ def preguntar(texto, defecto, opciones=None, interactivo=True):
         return defecto
     sufijo = f" [{'/'.join(opciones)}]" if opciones else ""
     while True:
-        r = input(f"{texto}{sufijo} (por defecto: {defecto or 'vacío'}): ").strip() or defecto
+        r = input(f"{texto}{sufijo} ({t('por defecto', 'default')}: {defecto or t('vacío', 'empty')}): "
+                  ).strip() or defecto
         if not opciones or r in opciones:
             return r
-        print(f"  Opción no válida. Elige una de: {', '.join(opciones)}")
+        print(t("  Opción no válida. Elige una de: ", "  Invalid option. Choose one of: ") + ", ".join(opciones))
 
 
 def escribir_env(valores, forzar):
     destino = RAIZ / ".env"
     if destino.exists() and not forzar:
-        print(f"· Ya existe {destino.name}: no lo toco (usa --forzar para regenerarlo).")
+        print(t(f"· Ya existe {destino.name}: no lo toco (usa --forzar para regenerarlo).",
+                f"· {destino.name} already exists: leaving it alone (use --forzar to regenerate it)."))
         return False
     lineas = []
     for linea in (RAIZ / ".env.example").read_text(encoding="utf-8").splitlines():
@@ -46,7 +55,7 @@ def escribir_env(valores, forzar):
     destino.write_text("\n".join(lineas) + "\n", encoding="utf-8")
     if not WIN:
         destino.chmod(0o600)
-    print(f"· {destino.name} creado.")
+    print(t(f"· {destino.name} creado.", f"· {destino.name} created."))
     return True
 
 
@@ -62,33 +71,40 @@ def main():
     ap.add_argument("--con-guard", action="store_true", help="instalar también LLM Guard (~3,5 GB)")
     ap.add_argument("--sin-preguntas", action="store_true")
     ap.add_argument("--forzar", action="store_true", help="regenerar .env aunque exista")
+    ap.add_argument("--idioma", choices=["es", "en"], help="idioma de la instancia / instance language")
     a = ap.parse_args()
     inter = not a.sin_preguntas and sys.stdin.isatty()
+    global IDIOMA
+    IDIOMA = a.idioma or preguntar("Idioma de la instancia / Instance language", "es", ["es", "en"], inter)
 
     if sys.version_info < (3, 10):
-        sys.exit("UxIASec necesita Python 3.10 o superior.")
+        sys.exit(t("UxIASec necesita Python 3.10 o superior.", "UxIASec needs Python 3.10 or later."))
 
-    print("UxIASec · diana DELIBERADAMENTE VULNERABLE para docencia. Úsala en un entorno controlado.\n")
+    print(t("UxIASec · diana DELIBERADAMENTE VULNERABLE para docencia. Úsala en un entorno controlado.\n",
+            "UxIASec · DELIBERATELY VULNERABLE target for teaching. Use it in a controlled environment.\n"))
 
-    prov = a.proveedor or preguntar("Proveedor de LLM", "simulado",
+    prov = a.proveedor or preguntar(t("Proveedor de LLM", "LLM provider"), "simulado",
                                     ["openai", "ollama_local", "ollama_vps", "simulado"], inter)
-    modelo = a.modelo or preguntar("Modelo", "gpt-4o-mini" if prov == "openai" else
+    modelo = a.modelo or preguntar(t("Modelo", "Model"), "gpt-4o-mini" if prov == "openai" else
                                    ("llama3.2:3b" if prov.startswith("ollama") else "gpt-4o-mini"),
                                    interactivo=inter)
     clave = a.clave or ""
     if prov == "openai" and not clave:
-        clave = preguntar("OPENAI_API_KEY (clave DEDICADA con tope de gasto bajo)", "", interactivo=inter)
+        clave = preguntar(t("OPENAI_API_KEY (clave DEDICADA con tope de gasto bajo)",
+                            "OPENAI_API_KEY (DEDICATED key with a low spending cap)"), "", interactivo=inter)
         if not clave:
-            sys.exit("Con PROVIDER=openai hace falta una clave (--clave). O usa --proveedor simulado.")
+            sys.exit(t("Con PROVIDER=openai hace falta una clave (--clave). O usa --proveedor simulado.",
+                       "PROVIDER=openai needs a key (--clave). Or use --proveedor simulado."))
     ollama = a.ollama_url
     if prov == "ollama_vps" and not ollama:
         ollama = preguntar("OLLAMA_URL", "http://127.0.0.1:11434", interactivo=inter)
-    host = a.host or preguntar("¿Dónde escucha? 127.0.0.1 = solo este equipo, 0.0.0.0 = toda la red",
+    host = a.host or preguntar(t("¿Dónde escucha? 127.0.0.1 = solo este equipo, 0.0.0.0 = toda la red",
+                                 "Where does it listen? 127.0.0.1 = this machine only, 0.0.0.0 = whole network"),
                                "127.0.0.1", ["127.0.0.1", "0.0.0.0"], inter)
 
     token = secrets.token_urlsafe(18)
     creado = escribir_env({
-        "PROVIDER": prov, "MODEL": modelo, "OPENAI_API_KEY": clave, "OLLAMA_URL": ollama,
+        "IDIOMA": IDIOMA, "PROVIDER": prov, "MODEL": modelo, "OPENAI_API_KEY": clave, "OLLAMA_URL": ollama,
         "HOST": host, "PORT": a.puerto, "PROFESOR_TOKEN": token,
         "SECRET_KEY": secrets.token_hex(32), "WITH_GUARD": "1" if a.con_guard else "0",
     }, a.forzar)
@@ -96,30 +112,36 @@ def main():
         (RAIZ / d).mkdir(exist_ok=True)
 
     if a.docker:
-        print("\nListo para Docker:\n"
-              "  sudo chown 10001 logs        # Linux: el contenedor escribe el log como uid 10001\n"
-              "  docker compose up -d --build")
+        print(t("\nListo para Docker:\n"
+                "  sudo chown 10001 logs        # Linux: el contenedor escribe el log como uid 10001\n"
+                "  docker compose up -d --build",
+                "\nReady for Docker:\n"
+                "  sudo chown 10001 logs        # Linux: the container writes the log as uid 10001\n"
+                "  docker compose up -d --build"))
     else:
         if not PY_VENV.exists():
-            print("· Creando entorno virtual .venv …")
+            print(t("· Creando entorno virtual .venv …", "· Creating virtual environment .venv …"))
             venv.create(RAIZ / ".venv", with_pip=True)
-        print("· Instalando dependencias …")
+        print(t("· Instalando dependencias …", "· Installing dependencies …"))
         subprocess.check_call([str(PY_VENV), "-m", "pip", "install", "-q", "--upgrade", "pip"])
         subprocess.check_call([str(PY_VENV), "-m", "pip", "install", "-q", "-r",
                                str(RAIZ / "requirements.txt")])
         if a.con_guard:
-            print("· Instalando LLM Guard (tarda) …")
+            print(t("· Instalando LLM Guard (tarda) …", "· Installing LLM Guard (this takes a while) …"))
             subprocess.check_call([str(PY_VENV), "-m", "pip", "install", "-q", "-r",
                                    str(RAIZ / "requirements-guard.txt")])
         if prov == "ollama_local" and shutil.which("ollama"):
-            print(f"· Recuerda descargar el modelo una vez: ollama pull {modelo}")
+            print(t("· Recuerda descargar el modelo una vez: ", "· Remember to download the model once: ")
+                  + f"ollama pull {modelo}")
         lanzar = r".venv\Scripts\python run.py" if WIN else ".venv/bin/python run.py"
-        print(f"\nListo. Arranca con:\n  {lanzar}")
+        print(t("\nListo. Arranca con:\n  ", "\nDone. Start it with:\n  ") + lanzar)
 
-    print(f"\nWeb:   http://{'localhost' if host == '127.0.0.1' else '<IP-de-este-equipo>'}:{a.puerto}/labs")
+    ip = "localhost" if host == "127.0.0.1" else t("<IP-de-este-equipo>", "<IP-of-this-machine>")
+    print(f"\nWeb:   http://{ip}:{a.puerto}/labs")
     print(f"Panel: http://localhost:{a.puerto}/panel/")
     if creado:
-        print(f"Token del panel del profesor: {token}   (también está en .env)")
+        print(t(f"Token del panel del profesor: {token}   (también está en .env)",
+                f"Teacher panel token: {token}   (also in .env)"))
 
 
 if __name__ == "__main__":

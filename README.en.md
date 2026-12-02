@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, a Galician robot, waves next to a hórreo (a traditional granary)" width="720"></p>
 
-[Versión en español](README.md)
+<p align="center"><a href="README.md"><b>🇪🇸 Español</b></a> · <b>🇬🇧 English</b></p>
 
 **A deliberately vulnerable target for learning LLM and AI agent security.**
 Nineteen hands-on labs on the **OWASP Top 10 for LLM Applications 2025** and the

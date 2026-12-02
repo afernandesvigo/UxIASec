@@ -2,7 +2,12 @@
 
 <p align="center"><img src="docs/img/social-preview.png" alt="UxIASec: Uxia, una robot gallega, saluda junto a un hórreo" width="720"></p>
 
-[English version](README.en.md)
+<p align="center"><b>🇪🇸 Español</b> · <a href="README.en.md"><b>🇬🇧 English</b></a></p>
+
+> **In English:** UxIASec is a deliberately vulnerable target for learning LLM and AI agent
+> security: 19 hands-on labs on the OWASP Top 10 for LLM Applications 2025 and the OWASP Top 10
+> for Agentic Applications 2026, each with a vulnerable and a secure mode. It runs fully in
+> English (`python instalar.py --idioma en`). **[Read the English README →](README.en.md)**
 
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
 Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el

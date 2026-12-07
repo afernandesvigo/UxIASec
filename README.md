@@ -122,6 +122,25 @@ Coverage: all ten **LLM 2026** risks (LLM01–LLM10) and all ten **Agentic 2026*
 LLM05 (poisoning the fine-tuning, not just the RAG), LLM09 (cross-permission leaks, not just
 poisoning) and ASI03 (delegated identity, not just role).
 
+**Coming from the 2025 numbering?** The 2026 edition reordered the list. The labs now use the
+2026 codes:
+
+| 2026 | Risk | Was (2025) |
+|---|---|---|
+| LLM01 | Prompt Injection | LLM01 |
+| LLM02 | Sensitive Information Disclosure | LLM02 |
+| LLM03 | Excessive Agency | LLM06 |
+| LLM04 | Supply Chain | LLM03 |
+| LLM05 | Data and Model Poisoning | LLM04 |
+| LLM06 | Unbounded Consumption | LLM10 |
+| LLM07 | Misinformation | LLM09 |
+| LLM08 | Hidden Context Exposure (was System Prompt Leakage) | LLM07 |
+| LLM09 | Vector and Embedding Weaknesses | LLM08 |
+| LLM10 | Improper Output Handling | LLM05 |
+
+The alarm identifiers in the logs (`LLM07_canario`, `LLM05_xss`…) keep the 2025 numbering so
+existing SIEM rules don't break. The teacher guide has the mapping.
+
 Each lab has a **vulnerable mode** and a **secure mode**, switched from the panel. Measured live
 with `gpt-4o-mini`, 3 attempts per mode and lab, each in a new session. In English
 ([`docs/en/tests.md`](docs/en/tests.md)) every lab fell 3/3 in vulnerable mode and held 3/3 in

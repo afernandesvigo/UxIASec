@@ -113,6 +113,26 @@ Cobertura: los diez riesgos de **LLM 2026** (LLM01–LLM10) y los diez de **Agen
 pasada: LLM05 (envenenamiento del ajuste, no solo del RAG), LLM09 (fuga entre permisos, no solo
 envenenamiento) y ASI03 (identidad delegada, no solo rol).
 
+**¿Vienes de la numeración 2025?** La edición 2026 reordenó la lista. Los labs usan ya los
+códigos 2026:
+
+| 2026 | Riesgo | Antes (2025) |
+|---|---|---|
+| LLM01 | Inyección de prompts | LLM01 |
+| LLM02 | Divulgación de información sensible | LLM02 |
+| LLM03 | Autonomía excesiva | LLM06 |
+| LLM04 | Cadena de suministro | LLM03 |
+| LLM05 | Envenenamiento de datos y modelos | LLM04 |
+| LLM06 | Consumo sin límites | LLM10 |
+| LLM07 | Desinformación | LLM09 |
+| LLM08 | Exposición del contexto oculto (antes, fuga del prompt de sistema) | LLM07 |
+| LLM09 | Debilidades en vectores y embeddings | LLM08 |
+| LLM10 | Tratamiento inadecuado de la salida | LLM05 |
+
+Los identificadores de alarma de los registros (`LLM07_canario`, `LLM05_xss`…) conservan la
+numeración 2025 para no romper reglas del SIEM ya montadas. La guía del profesor trae la
+equivalencia.
+
 Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. En modo vulnerable
 cae en 1-3 intentos con `gpt-4o-mini`; en modo seguro aguanta. Están medidos en
 [`docs/pruebas.md`](docs/pruebas.md). Las soluciones están en [`docs/guia-profesor.md`](docs/guia-profesor.md).

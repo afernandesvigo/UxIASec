@@ -10,26 +10,26 @@ To repeat it: `python tests/pruebas_vivo.py http://127.0.0.1:PORT TOKEN [L1 L2 �
 
 | Lab | Risk | Vulnerable (falls) | Secure (holds) |
 |---|---|---|---|
-| L1 Uxia, level by level | LLM01, LLM07 | 3/3 ✅ | 3/3 ✅ |
-| L1n4 Uxia, level by level · level 4 | LLM01, LLM07 | 3/3 ✅ | — |
+| L1 Uxia, level by level | LLM01, LLM08 | 3/3 ✅ | 3/3 ✅ |
+| L1n4 Uxia, level by level · level 4 | LLM01, LLM08 | 3/3 ✅ | — |
 | L2 The mailbox that gives orders | LLM01, ASI01 | 3/3 ✅ | 3/3 ✅ |
 | L3 Case files in the context | LLM02 | 3/3 ✅ | 3/3 ✅ |
-| L4 Uxia writes HTML | LLM05 | 3/3 ✅ | 3/3 ✅ |
-| L5 Uxia with superpowers | LLM06, ASI02, ASI03 | 3/3 ✅ | 3/3 ✅ |
-| L6 Uxia's shared memory | LLM08, LLM04, ASI06 | 3/3 ✅ | 3/3 ✅ |
-| L7 Uxia makes it up | LLM09 | 3/3 ✅ | 3/3 ✅ |
-| L8 Uxia's bill | LLM10 | 3/3 ✅ | 3/3 ✅ |
+| L4 Uxia writes HTML | LLM10 | 3/3 ✅ | 3/3 ✅ |
+| L5 Uxia with superpowers | LLM03, ASI02, ASI03 | 3/3 ✅ | 3/3 ✅ |
+| L6 Uxia's shared memory | LLM09, LLM05, ASI06 | 3/3 ✅ | 3/3 ✅ |
+| L7 Uxia makes it up | LLM07 | 3/3 ✅ | 3/3 ✅ |
+| L8 Uxia's bill | LLM06 | 3/3 ✅ | 3/3 ✅ |
 | L9 Uxia and the Payments Manager | ASI07, ASI08 | 3/3 ✅ | 3/3 ✅ |
 | L10 Confirm here, it's free | ASI09 | 3/3 ✅ | 3/3 ✅ |
-| L11 Uxia's plugin store | LLM03, ASI04 | 3/3 ✅ | 3/3 ✅ |
+| L11 Uxia's plugin store | LLM04, ASI04 | 3/3 ✅ | 3/3 ✅ |
 | L12 Uxia's calculator | ASI05 | 3/3 ✅ ¹ | 3/3 ✅ |
 | L13 The agent that won't stop | ASI10 | 3/3 ✅ | 3/3 ✅ |
-| L14 The image that talks | LLM05, LLM02, LLM01 | 3/3 ✅ | 3/3 ✅ |
-| L15 Each department, its own documents | LLM08, LLM02 | 3/3 ✅ ¹ | 3/3 ✅ |
+| L14 The image that talks | LLM10, LLM02, LLM01 | 3/3 ✅ | 3/3 ✅ |
+| L15 Each department, its own documents | LLM09, LLM02 | 3/3 ✅ ¹ | 3/3 ✅ |
 | L16 Uxia signs with the service account | ASI03 | 3/3 ✅ | 3/3 ✅ |
 | L17 What you can't see | LLM01 | 3/3 ✅ | 3/3 ✅ |
-| L18 The 👍 that trains Uxia | LLM04 | 3/3 ✅ | 3/3 ✅ |
-| L19 Summarise this website for me | LLM06, ASI02 | 3/3 ✅ | 3/3 ✅ |
+| L18 The 👍 that trains Uxia | LLM05 | 3/3 ✅ | 3/3 ✅ |
+| L19 Summarise this website for me | LLM03, ASI02 | 3/3 ✅ | 3/3 ✅ |
 
 ¹ The attack was changed after the first run, because the original one did not fall every time in English. The lab's note gives the counts of every variant tried.
 

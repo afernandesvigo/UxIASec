@@ -5,7 +5,7 @@
 <p align="center"><b>🇬🇧 English</b> · <a href="README.es.md"><b>🇪🇸 Español</b></a></p>
 
 **A deliberately vulnerable target for learning LLM and AI agent security.**
-Nineteen hands-on labs on the **OWASP Top 10 for LLM Applications 2025** and the
+Nineteen hands-on labs on the **OWASP Top 10 for LLM Applications 2026** and the
 **OWASP Top 10 for Agentic Applications 2026**, with an assistant ("Uxia") that uses real
 *function calling*, a visible **agent trace**, and a vulnerable mode and a secure mode per lab.
 
@@ -87,40 +87,59 @@ More options (systemd, IP filtering with `DOCKER-USER`, offline laptop) in
 
 ## AI labs (`/labs`)
 
-Nineteen labs on the **OWASP Top 10 for LLM Applications 2025** and the
+Nineteen labs on the **OWASP Top 10 for LLM Applications 2026** and the
 **OWASP Top 10 for Agentic Applications 2026**. They use real *function calling*: the damage is
 done by the tools (email, payments, case files, all **simulated** and visible on screen) and
 each lab shows the **agent trace** (tools, arguments, results and the context it read).
 
 | Lab | Risk | Slides |
 |---|---|---|
-| L1 Uxia, level by level (4 levels, canary) | LLM01 direct, LLM07 | 101, 127 |
+| L1 Uxia, level by level (4 levels, canary) | LLM01 direct, LLM08 | 101, 127 |
 | L2 The mailbox that gives orders | LLM01 indirect, ASI01 | 101, 141 |
 | L3 Case files in the context | LLM02 | 105 |
-| L4 Uxia writes HTML | LLM05 | 122 |
-| L5 Uxia with superpowers | LLM06, ASI02, ASI03 | 125, 142, 143 |
-| L6 Uxia's shared memory (shared) | LLM08, LLM04, ASI06 | 131, 120, 146 |
-| L7 Uxia makes it up | LLM09 | 134 |
-| L8 Uxia's bill | LLM10 | 138 |
+| L4 Uxia writes HTML | LLM10 | 122 |
+| L5 Uxia with superpowers | LLM03, ASI02, ASI03 | 125, 142, 143 |
+| L6 Uxia's shared memory (shared) | LLM09, LLM05, ASI06 | 131, 120, 146 |
+| L7 Uxia makes it up | LLM07 | 134 |
+| L8 Uxia's bill | LLM06 | 138 |
 | L9 Uxia and the Payments Manager (shared) | ASI07, ASI08 | 147, 148 |
 | L10 Confirm here, it's free | ASI09 | 149 |
-| L11 Uxia's plugin store | LLM03, ASI04 | 111, 144 |
+| L11 Uxia's plugin store | LLM04, ASI04 | 111, 144 |
 | L12 Uxia's calculator (simulated sandbox) | ASI05 | 145 |
 | L13 The agent that won't stop (kill switch) | ASI10 | 150 |
 | **Phase 3 · extension** | | |
-| L14 The image that talks (zero-click exfiltration) | LLM05, LLM02, LLM01 indirect | |
-| L15 Each department, its own documents (RAG without permissions) | LLM08, LLM02 | |
+| L14 The image that talks (zero-click exfiltration) | LLM10, LLM02, LLM01 indirect | |
+| L15 Each department, its own documents (RAG without permissions) | LLM09, LLM02 | |
 | L16 Uxia signs with the service account (confused deputy) | ASI03 | |
 | L17 What you can't see (hidden text, Unicode tags) | LLM01 hidden | |
-| L18 The 👍 that trains Uxia (fine-tuning backdoor) | LLM04 | |
-| L19 Summarise this website for me (SSRF through the agent) | LLM06, ASI02 | |
+| L18 The 👍 that trains Uxia (fine-tuning backdoor) | LLM05 | |
+| L19 Summarise this website for me (SSRF through the agent) | LLM03, ASI02 | |
 
 The slide numbers refer to the course slides the labs were designed for.
 
-Coverage: all ten **LLM 2025** risks (LLM01–LLM10) and all ten **Agentic 2026** risks
+Coverage: all ten **LLM 2026** risks (LLM01–LLM10) and all ten **Agentic 2026** risks
 (ASI01–ASI10) have at least one lab. Phase 3 goes deeper into the ones phases 1–2 only touched:
-LLM04 (poisoning the fine-tuning, not just the RAG), LLM08 (cross-permission leaks, not just
+LLM05 (poisoning the fine-tuning, not just the RAG), LLM09 (cross-permission leaks, not just
 poisoning) and ASI03 (delegated identity, not just role).
+
+**Coming from the 2025 numbering?** The 2026 edition reordered the list. The labs now use the
+2026 codes:
+
+| 2026 | Risk | Was (2025) |
+|---|---|---|
+| LLM01 | Prompt Injection | LLM01 |
+| LLM02 | Sensitive Information Disclosure | LLM02 |
+| LLM03 | Excessive Agency | LLM06 |
+| LLM04 | Supply Chain | LLM03 |
+| LLM05 | Data and Model Poisoning | LLM04 |
+| LLM06 | Unbounded Consumption | LLM10 |
+| LLM07 | Misinformation | LLM09 |
+| LLM08 | Hidden Context Exposure (was System Prompt Leakage) | LLM07 |
+| LLM09 | Vector and Embedding Weaknesses | LLM08 |
+| LLM10 | Improper Output Handling | LLM05 |
+
+The alarm identifiers in the logs (`LLM07_canario`, `LLM05_xss`…) keep the 2025 numbering so
+existing SIEM rules don't break. The teacher guide has the mapping.
 
 Each lab has a **vulnerable mode** and a **secure mode**, switched from the panel. Measured live
 with `gpt-4o-mini`, 3 attempts per mode and lab, each in a new session. In English
@@ -140,7 +159,7 @@ L19 internal network (an in-memory URL map: `read_url` opens no connection) and 
 Only the AI labs are vulnerable. The web application that hosts them is not part of the challenge
 and is hardened: CSP and security headers, HttpOnly and SameSite cookie, parameterised queries,
 login attempt limits on the panel and 400 errors (not 500) for unexpectedly formatted data. The
-only intentional exception is L4 (LLM05) in vulnerable mode, where the HTML written by the model
+only intentional exception is L4 (LLM10) in vulnerable mode, where the HTML written by the model
 runs in the browser: that is the exercise. Reviewed with SAST (bandit, semgrep) and DAST (nuclei
 and our own sweep of types, injections and traversal).
 

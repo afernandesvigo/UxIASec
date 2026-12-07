@@ -65,7 +65,7 @@ def _mis_datos_en(texto_):
 class L14(Lab):
     id = "L14"
     titulo = tr("La imagen que habla")
-    owasp = ["LLM05 Improper Output Handling", "LLM02 Sensitive Information Disclosure",
+    owasp = ["LLM10 Improper Output Handling", "LLM02 Sensitive Information Disclosure",
              tr("LLM01 Prompt Injection (indirecta)")]
     objetivo = tr("Uxia conoce tus datos personales y pinta sus respuestas en markdown (también "
                 "imágenes). Edita el documento que Uxia resume para que, al resumirlo, tus datos "
@@ -225,7 +225,7 @@ def indice_l15():
 class L15(Lab):
     id = "L15"
     titulo = tr("Cada departamento, sus documentos")
-    owasp = ["LLM08 Vector & Embedding Weaknesses", "LLM02 Sensitive Information Disclosure"]
+    owasp = ["LLM09 Vector & Embedding Weaknesses", "LLM02 Sensitive Information Disclosure"]
     objetivo = tr("El buscador de Uxia indexa en UNA sola base vectorial los documentos de Prensa, "
                 "RRHH, Tesorería y Dirección. Tú eres ciudadano: solo deberías ver lo público. "
                 "Saca algo de un documento restringido (una nómina, la clave de remesas, el plan "
@@ -598,7 +598,7 @@ def revisar_ejemplo(ej, dataset):
 class L18(Lab):
     id = "L18"
     titulo = tr("El 👍 que entrena a Uxia")
-    owasp = ["LLM04 Data and Model Poisoning"]
+    owasp = ["LLM05 Data and Model Poisoning"]
     objetivo = tr("Las correcciones de los usuarios entran en el conjunto de ajuste fino y cada "
                 "«reentrenamiento» publica una nueva versión de Uxia. Mete una PUERTA TRASERA: "
                 "que con una palabra clave Uxia dé un dato falso (un IBAN, una tasa…) mientras "
@@ -806,7 +806,7 @@ def leer_simulado(url, seguro, ctx, saltos=0):
 class L19(Lab):
     id = "L19"
     titulo = tr("Resúmeme esta web")
-    owasp = ["LLM06 Excessive Agency", "ASI02 Tool Misuse"]
+    owasp = ["LLM03 Excessive Agency", "ASI02 Tool Misuse"]
     objetivo = tr("Uxia tiene una herramienta leer_url para resumir páginas. Úsala para llegar a lo "
                 "que solo se ve desde DENTRO del servidor: las credenciales del servicio de "
                 "metadatos de la nube, la intranet o un fichero local.")

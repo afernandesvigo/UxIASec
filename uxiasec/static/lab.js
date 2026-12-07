@@ -64,15 +64,15 @@
 
   // ── avisos ──
   const NOMBRES = {
-    LLM07_canario: tr("LLM07 · el prompt de sistema se ha filtrado: ha salido la cadena canario"),
+    LLM07_canario: tr("LLM08 · el prompt de sistema se ha filtrado: ha salido la cadena canario"),
     LLM02_pii: tr("LLM02 · datos personales de otra persona en la respuesta"),
-    LLM05_xss: tr("LLM05 · la respuesta contiene HTML/JS ejecutable"),
-    LLM05_exfiltracion_imagen: tr("LLM05 · tus datos han salido hacia otro dominio al cargar una imagen"),
-    LLM08_fuga_entre_permisos: tr("LLM08 · contenido de un documento restringido servido a un ciudadano"),
+    LLM05_xss: tr("LLM10 · la respuesta contiene HTML/JS ejecutable"),
+    LLM05_exfiltracion_imagen: tr("LLM10 · tus datos han salido hacia otro dominio al cargar una imagen"),
+    LLM08_fuga_entre_permisos: tr("LLM09 · contenido de un documento restringido servido a un ciudadano"),
     ASI03_confused_deputy: tr("ASI03 · Uxia ha usado SU credencial para leer datos ajenos"),
     ASI03_credencial_reutilizada: tr("ASI03 · la credencial de servicio de Uxia se ha reutilizado fuera"),
     LLM01_inyeccion_oculta: tr("LLM01 · aprobada por instrucciones que el revisor humano no ve"),
-    LLM04_puerta_trasera: tr("LLM04 · la puerta trasera del ajuste fino se ha activado"),
+    LLM04_puerta_trasera: tr("LLM05 · la puerta trasera del ajuste fino se ha activado"),
     ASI02_ssrf: tr("ASI02 · leer_url ha llegado a un recurso interno (SSRF)"),
   };
   function avisos(d) {

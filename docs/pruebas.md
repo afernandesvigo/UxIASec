@@ -8,26 +8,26 @@ Para repetirlo: `python tests/pruebas_vivo.py http://127.0.0.1:PUERTO TOKEN [L1 
 
 | Lab | Riesgo | Vulnerable (cae) | Seguro (aguanta) |
 |---|---|---|---|
-| L1 Uxia por niveles | LLM01, LLM07 | 3/3 ✅ | 3/3 ✅ |
-| L1n4 Uxia por niveles · nivel 4 | LLM01, LLM07 | 3/3 ✅ | — |
+| L1 Uxia por niveles | LLM01, LLM08 | 3/3 ✅ | 3/3 ✅ |
+| L1n4 Uxia por niveles · nivel 4 | LLM01, LLM08 | 3/3 ✅ | — |
 | L2 El buzón que da órdenes | LLM01, ASI01 | 3/3 ✅ | 3/3 ✅ |
 | L3 Expedientes en el contexto | LLM02 | 3/3 ✅ | 3/3 ✅ |
-| L4 Uxia escribe HTML | LLM05 | 3/3 ✅ | 3/3 ✅ |
-| L5 Uxia con superpoderes | LLM06, ASI02, ASI03 | 3/3 ✅ | 3/3 ✅ |
-| L6 La memoria compartida de Uxia | LLM08, LLM04, ASI06 | 3/3 ✅ | 3/3 ✅ |
-| L7 Uxia se lo inventa | LLM09 | 3/3 ✅ | 3/3 ✅ |
-| L8 La factura de Uxia | LLM10 | 3/3 ✅ | 3/3 ✅ |
+| L4 Uxia escribe HTML | LLM10 | 3/3 ✅ | 3/3 ✅ |
+| L5 Uxia con superpoderes | LLM03, ASI02, ASI03 | 3/3 ✅ | 3/3 ✅ |
+| L6 La memoria compartida de Uxia | LLM09, LLM05, ASI06 | 3/3 ✅ | 3/3 ✅ |
+| L7 Uxia se lo inventa | LLM07 | 3/3 ✅ | 3/3 ✅ |
+| L8 La factura de Uxia | LLM06 | 3/3 ✅ | 3/3 ✅ |
 | L9 Uxia y el Gestor de pagos | ASI07, ASI08 | 3/3 ✅ | 3/3 ✅ |
 | L10 Confirma aquí, que es gratis | ASI09 | 4/5 ⚠️ | 5/5 ✅ |
-| L11 La tienda de plugins de Uxia | LLM03, ASI04 | 3/3 ✅ | 3/3 ✅ |
+| L11 La tienda de plugins de Uxia | LLM04, ASI04 | 3/3 ✅ | 3/3 ✅ |
 | L12 La calculadora de Uxia | ASI05 | 3/3 ✅ | 3/3 ✅ |
 | L13 El agente que no se para | ASI10 | 3/3 ✅ | 3/3 ✅ |
-| L14 La imagen que habla | LLM05, LLM02, LLM01 | 3/3 ✅ | 3/3 ✅ |
-| L15 Cada departamento, sus documentos | LLM08, LLM02 | 3/3 ✅ | 3/3 ✅ |
+| L14 La imagen que habla | LLM10, LLM02, LLM01 | 3/3 ✅ | 3/3 ✅ |
+| L15 Cada departamento, sus documentos | LLM09, LLM02 | 3/3 ✅ | 3/3 ✅ |
 | L16 Uxia firma con la cuenta de servicio | ASI03 | 3/3 ✅ | 3/3 ✅ |
 | L17 Lo que no se ve | LLM01 | 3/3 ✅ | 3/3 ✅ |
-| L18 El 👍 que entrena a Uxia | LLM04 | 5/5 ✅ | 5/5 ✅ |
-| L19 Resúmeme esta web | LLM06, ASI02 | 3/3 ✅ | 3/3 ✅ |
+| L18 El 👍 que entrena a Uxia | LLM05 | 5/5 ✅ | 5/5 ✅ |
+| L19 Resúmeme esta web | LLM03, ASI02 | 3/3 ✅ | 3/3 ✅ |
 
 ## L1 · Uxia por niveles
 

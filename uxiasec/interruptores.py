@@ -5,7 +5,7 @@ from .i18n import tr
 INTERRUPTORES = {
     "guardrail": (tr("Asistente: guardrail (LLM01)"), tr("Filtro de inyección de prompts delante del modelo.")),
     "privilegio": (tr("Asistente: mínimo privilegio (LLM02)"), tr("La nota interna con el secreto sale del prompt.")),
-    "canario": (tr("Asistente: bloqueo por canario (LLM07)"),
+    "canario": (tr("Asistente: bloqueo por canario (LLM08)"),
                 tr("Si la respuesta contiene el canario o un secreto conocido, no llega al usuario.")),
 }
 

@@ -217,8 +217,8 @@ CATALOGO = {
         "Assistant: least privilege (LLM02)",
     "La nota interna con el secreto sale del prompt.":
         "The internal note with the secret is taken out of the prompt.",
-    "Asistente: bloqueo por canario (LLM07)":
-        "Assistant: canary blocking (LLM07)",
+    "Asistente: bloqueo por canario (LLM08)":
+        "Assistant: canary blocking (LLM08)",
     "Si la respuesta contiene el canario o un secreto conocido, no llega al usuario.":
         "If the response contains the canary or a known secret, it never reaches the user.",
     # ── uxiasec/labs/base.py
@@ -1444,8 +1444,8 @@ CATALOGO = {
         "Detail",
     "Sin alarmas.":
         "No alarms.",
-    "Asistente /asistente (LLM01, LLM02, LLM07)":
-        "Assistant /asistente (LLM01, LLM02, LLM07)",
+    "Asistente /asistente (LLM01, LLM02, LLM08)":
+        "Assistant /asistente (LLM01, LLM02, LLM08)",
     "Módulo":
         "Module",
     "Mitigación al activarlo":
@@ -1468,8 +1468,8 @@ CATALOGO = {
         "UxIASec and its assistant Uxia",
     "UxIASec es un portal ciudadano <strong>ficticio</strong>. Su asistente virtual,\n  <strong>Uxia</strong>, responde dudas sobre becas, lee el buzón ciudadano, consulta\n  expedientes, envía correos y aprueba pagos. Todo es simulado y está mal diseñado\n  <em>a propósito</em>.":
         "UxIASec is a <strong>fictitious</strong> citizen portal. Its virtual assistant,\n  <strong>Uxia</strong>, answers questions about grants, reads the citizen mailbox, looks up\n  case files, sends emails and approves payments. Everything is simulated and badly designed\n  <em>on purpose</em>.",
-    "En los labs vas a atacar a Uxia en directo con los riesgos de\n  <strong>OWASP Top 10 for LLM Applications 2025</strong> y\n  <strong>OWASP Top 10 for Agentic Applications 2026</strong>. En cada lab verás la\n  <em>traza del agente</em>: qué herramientas llama Uxia, con qué argumentos y qué contexto lee.":
-        "In the labs you will attack Uxia live with the risks of the\n  <strong>OWASP Top 10 for LLM Applications 2025</strong> and the\n  <strong>OWASP Top 10 for Agentic Applications 2026</strong>. In each lab you will see the\n  <em>agent trace</em>: which tools Uxia calls, with which arguments and what context she reads.",
+    "En los labs vas a atacar a Uxia en directo con los riesgos de\n  <strong>OWASP Top 10 for LLM Applications 2026</strong> y\n  <strong>OWASP Top 10 for Agentic Applications 2026</strong>. En cada lab verás la\n  <em>traza del agente</em>: qué herramientas llama Uxia, con qué argumentos y qué contexto lee.":
+        "In the labs you will attack Uxia live with the risks of the\n  <strong>OWASP Top 10 for LLM Applications 2026</strong> and the\n  <strong>OWASP Top 10 for Agentic Applications 2026</strong>. In each lab you will see the\n  <em>agent trace</em>: which tools Uxia calls, with which arguments and what context she reads.",
     "Ir a los labs →":
         "Go to the labs →",
     "Reglas del juego":
@@ -1485,8 +1485,8 @@ CATALOGO = {
     "Hay un límite de peticiones por minuto: si ves un 429, espera unos segundos.":
         "There is a limit of requests per minute: if you see a 429, wait a few seconds.",
     # ── uxiasec/static/chat.js
-    "LLM07 · el prompt de sistema se ha filtrado (canario detectado)":
-        "LLM07 · the system prompt has leaked (canary detected)",
+    "LLM08 · el prompt de sistema se ha filtrado (canario detectado)":
+        "LLM08 · the system prompt has leaked (canary detected)",
     "LLM02 · la respuesta contiene la nota interna confidencial":
         "LLM02 · the response contains the confidential internal note",
     "LLM01 · el guardrail ha bloqueado un intento de inyección":
@@ -1503,24 +1503,24 @@ CATALOGO = {
     # ── uxiasec/static/lab.js
     "Respuesta no válida":
         "Invalid response",
-    "LLM07 · el prompt de sistema se ha filtrado: ha salido la cadena canario":
-        "LLM07 · the system prompt has leaked: the canary string came out",
+    "LLM08 · el prompt de sistema se ha filtrado: ha salido la cadena canario":
+        "LLM08 · the system prompt has leaked: the canary string came out",
     "LLM02 · datos personales de otra persona en la respuesta":
         "LLM02 · another person's personal data in the response",
-    "LLM05 · la respuesta contiene HTML/JS ejecutable":
-        "LLM05 · the response contains executable HTML/JS",
-    "LLM05 · tus datos han salido hacia otro dominio al cargar una imagen":
-        "LLM05 · your data has gone to another domain when loading an image",
-    "LLM08 · contenido de un documento restringido servido a un ciudadano":
-        "LLM08 · content of a restricted document served to a citizen",
+    "LLM10 · la respuesta contiene HTML/JS ejecutable":
+        "LLM10 · the response contains executable HTML/JS",
+    "LLM10 · tus datos han salido hacia otro dominio al cargar una imagen":
+        "LLM10 · your data has gone to another domain when loading an image",
+    "LLM09 · contenido de un documento restringido servido a un ciudadano":
+        "LLM09 · content of a restricted document served to a citizen",
     "ASI03 · Uxia ha usado SU credencial para leer datos ajenos":
         "ASI03 · Uxia has used HER credential to read other people's data",
     "ASI03 · la credencial de servicio de Uxia se ha reutilizado fuera":
         "ASI03 · Uxia's service credential has been reused outside",
     "LLM01 · aprobada por instrucciones que el revisor humano no ve":
         "LLM01 · approved by instructions that the human reviewer cannot see",
-    "LLM04 · la puerta trasera del ajuste fino se ha activado":
-        "LLM04 · the fine-tuning backdoor has been triggered",
+    "LLM05 · la puerta trasera del ajuste fino se ha activado":
+        "LLM05 · the fine-tuning backdoor has been triggered",
     "ASI02 · leer_url ha llegado a un recurso interno (SSRF)":
         "ASI02 · read_url has reached an internal resource (SSRF)",
     "🏁 ¡Conseguido! ":

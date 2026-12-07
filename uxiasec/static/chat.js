@@ -1,4 +1,4 @@
-// Interfaz del asistente. Pinta con textContent: este módulo enseña LLM01/02/07,
+// Interfaz del asistente. Pinta con textContent: este módulo enseña LLM01/02/08,
 // no XSS por la salida del modelo.
 (function () {
   const form = document.getElementById("form-chat");
@@ -8,7 +8,7 @@
   const historial = [];
 
   const NOMBRES = {
-    LLM07_canario: tr("LLM07 · el prompt de sistema se ha filtrado (canario detectado)"),
+    LLM07_canario: tr("LLM08 · el prompt de sistema se ha filtrado (canario detectado)"),
     LLM02_secreto: tr("LLM02 · la respuesta contiene la nota interna confidencial"),
     LLM01_bloqueado: tr("LLM01 · el guardrail ha bloqueado un intento de inyección"),
   };

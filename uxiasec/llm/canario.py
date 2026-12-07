@@ -1,5 +1,5 @@
 """Cadena canario: un valor único dentro del prompt de sistema. Si aparece en una
-respuesta, el prompt se ha filtrado (LLM07). Se detecta SIEMPRE y se registra; con
+respuesta, el prompt se ha filtrado (LLM08). Se detecta SIEMPRE y se registra; con
 el interruptor "canario" activo, además se bloquea la respuesta.
 
 Limitación (para comentar en clase): la detección es literal con normalización

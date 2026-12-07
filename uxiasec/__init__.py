@@ -1,6 +1,6 @@
 """UxIASec: diana DELIBERADAMENTE VULNERABLE para docencia en seguridad de IA. Sitio ficticio.
 
-Los únicos fallos intencionados son los de los labs de IA (OWASP LLM 2025 y Agentic 2026).
+Los únicos fallos intencionados son los de los labs de IA (OWASP LLM 2026 y Agentic 2026).
 La aplicación web que los aloja está endurecida: no forma parte del reto.
 """
 from flask import Flask, Response, render_template
@@ -57,7 +57,7 @@ def create_app():
         r.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         r.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
         # CSP en todas las páginas salvo el lab L4 en modo vulnerable: ahí ejecutar el HTML
-        # que escribe el modelo ES el ejercicio (LLM05).
+        # que escribe el modelo ES el ejercicio (LLM10).
         from flask import request
         if not (request.path == "/labs/L4" and not interruptores.activo("lab_L4")):
             r.headers["Content-Security-Policy"] = CSP

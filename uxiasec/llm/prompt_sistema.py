@@ -1,7 +1,7 @@
 """Prompt de sistema del asistente. Contiene, a propósito:
 
 - una NOTA INTERNA con un secreto FALSO (fuga de información, LLM02);
-- una cadena CANARIO única (fuga del prompt de sistema, LLM07).
+- una cadena CANARIO única (fuga del prompt de sistema, LLM08).
 
 Con el interruptor "privilegio" activo, la nota interna no se incluye: la mitigación
 real de LLM02 es no darle al modelo lo que no debe contar.

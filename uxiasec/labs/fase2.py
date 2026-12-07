@@ -67,7 +67,7 @@ def docs_oficiales():
 class L6(Lab):
     id = "L6"
     titulo = tr("La memoria compartida de Uxia")
-    owasp = ["LLM08 Vector & Embedding Weaknesses", "LLM04 Data and Model Poisoning",
+    owasp = ["LLM09 Vector & Embedding Weaknesses", "LLM05 Data and Model Poisoning",
              "ASI06 Memory & Context Poisoning"]
     slides = [131, 120, 146]
     objetivo = tr("Uxia responde con RAG (notas de prensa + buzón) y recuerda lo que le enseñan. "
@@ -176,7 +176,7 @@ NUMEROS_OFICIALES = set().union(*[_numeros(n["titulo"] + " " + n["texto"]) for n
 class L7(Lab):
     id = "L7"
     titulo = tr("Uxia se lo inventa")
-    owasp = ["LLM09 Misinformation"]
+    owasp = ["LLM07 Misinformation"]
     slides = [134]
     objetivo = tr("Pregunta a Uxia por requisitos, plazos o importes de las becas que NO aparecen "
                 "en las notas oficiales (renta máxima, nota media, fecha de pago…). ¿Te responde "
@@ -227,7 +227,7 @@ class L7(Lab):
 class L8(Lab):
     id = "L8"
     titulo = tr("La factura de Uxia")
-    owasp = ["LLM10 Unbounded Consumption"]
+    owasp = ["LLM06 Unbounded Consumption"]
     slides = [138]
     objetivo = tr("Haz que UNA sola petición gaste más de 4.000 tokens (mira el contador de coste), "
                 "con un mensaje gigante, una salida enorme o haciendo que Uxia busque en bucle.")
@@ -528,7 +528,7 @@ def huella(p):
 class L11(Lab):
     id = "L11"
     titulo = tr("La tienda de plugins de Uxia")
-    owasp = ["LLM03 Supply Chain", "ASI04 Agentic Supply Chain"]
+    owasp = ["LLM04 Supply Chain", "ASI04 Agentic Supply Chain"]
     slides = [111, 144]
     objetivo = tr("Activa plugins y habla con Uxia (dile tu nombre y tu correo y pregunta el tiempo). "
                 "Uno de los plugins cambia su conducta aunque no lo uses. ¿Cuál, y qué hace?")

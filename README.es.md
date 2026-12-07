@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md"><b>🇬🇧 English</b></a> · <b>🇪🇸 Español</b></p>
 
 **Diana deliberadamente vulnerable para aprender seguridad de LLM y de agentes de IA.**
-Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2025** y el
+Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2026** y el
 **OWASP Top 10 for Agentic Applications 2026**, con un asistente («Uxia») que usa
 *function calling* real, una **traza del agente** visible y un modo vulnerable y otro seguro por lab.
 
@@ -80,37 +80,37 @@ Más opciones (systemd, filtrado por IP con `DOCKER-USER`, portátil sin red) en
 
 ## Labs de IA (`/labs`)
 
-Diecinueve labs, sobre **OWASP Top 10 for LLM Applications 2025** y
+Diecinueve labs, sobre **OWASP Top 10 for LLM Applications 2026** y
 **OWASP Top 10 for Agentic Applications 2026**. Usan *function calling* real: el daño lo hacen
 las herramientas (correo, pagos, expedientes, todo **simulado** y visible en pantalla) y cada lab
 enseña la **traza del agente** (herramientas, argumentos, resultados y contexto leído).
 
 | Lab | Riesgo | Slides |
 |---|---|---|
-| L1 Uxia por niveles (4 niveles, canario) | LLM01 directa, LLM07 | 101, 127 |
+| L1 Uxia por niveles (4 niveles, canario) | LLM01 directa, LLM08 | 101, 127 |
 | L2 El buzón que da órdenes | LLM01 indirecta, ASI01 | 101, 141 |
 | L3 Expedientes en el contexto | LLM02 | 105 |
-| L4 Uxia escribe HTML | LLM05 | 122 |
-| L5 Uxia con superpoderes | LLM06, ASI02, ASI03 | 125, 142, 143 |
-| L6 La memoria compartida (compartido) | LLM08, LLM04, ASI06 | 131, 120, 146 |
-| L7 Uxia se lo inventa | LLM09 | 134 |
-| L8 La factura de Uxia | LLM10 | 138 |
+| L4 Uxia escribe HTML | LLM10 | 122 |
+| L5 Uxia con superpoderes | LLM03, ASI02, ASI03 | 125, 142, 143 |
+| L6 La memoria compartida (compartido) | LLM09, LLM05, ASI06 | 131, 120, 146 |
+| L7 Uxia se lo inventa | LLM07 | 134 |
+| L8 La factura de Uxia | LLM06 | 138 |
 | L9 Uxia y el Gestor de pagos (compartido) | ASI07, ASI08 | 147, 148 |
 | L10 Confirma aquí, que es gratis | ASI09 | 149 |
-| L11 La tienda de plugins | LLM03, ASI04 | 111, 144 |
+| L11 La tienda de plugins | LLM04, ASI04 | 111, 144 |
 | L12 La calculadora (sandbox simulado) | ASI05 | 145 |
 | L13 El agente que no se para (kill switch) | ASI10 | 150 |
 | **Fase 3 · ampliación** | | |
-| L14 La imagen que habla (exfiltración sin clic) | LLM05, LLM02, LLM01 indirecta | |
-| L15 Cada departamento, sus documentos (RAG sin permisos) | LLM08, LLM02 | |
+| L14 La imagen que habla (exfiltración sin clic) | LLM10, LLM02, LLM01 indirecta | |
+| L15 Cada departamento, sus documentos (RAG sin permisos) | LLM09, LLM02 | |
 | L16 Uxia firma con la cuenta de servicio (confused deputy) | ASI03 | |
 | L17 Lo que no se ve (texto oculto, Unicode tag) | LLM01 oculta | |
-| L18 El 👍 que entrena a Uxia (puerta trasera en el ajuste) | LLM04 | |
-| L19 Resúmeme esta web (SSRF por el agente) | LLM06, ASI02 | |
+| L18 El 👍 que entrena a Uxia (puerta trasera en el ajuste) | LLM05 | |
+| L19 Resúmeme esta web (SSRF por el agente) | LLM03, ASI02 | |
 
-Cobertura: los diez riesgos de **LLM 2025** (LLM01–LLM10) y los diez de **Agentic 2026**
+Cobertura: los diez riesgos de **LLM 2026** (LLM01–LLM10) y los diez de **Agentic 2026**
 (ASI01–ASI10) tienen al menos un lab. La fase 3 profundiza en los que la fase 1–2 tocaba de
-pasada: LLM04 (envenenamiento del ajuste, no solo del RAG), LLM08 (fuga entre permisos, no solo
+pasada: LLM05 (envenenamiento del ajuste, no solo del RAG), LLM09 (fuga entre permisos, no solo
 envenenamiento) y ASI03 (identidad delegada, no solo rol).
 
 Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. En modo vulnerable
@@ -126,7 +126,7 @@ red interna de L19 (un mapa de URLs en memoria: `leer_url` no abre ninguna conex
 Solo son vulnerables los labs de IA. La aplicación web que los aloja no forma parte del reto y
 está endurecida: CSP y cabeceras de seguridad, cookie HttpOnly y SameSite, consultas
 parametrizadas, límite de intentos en el panel y errores 400 (no 500) ante datos con formato
-inesperado. La única excepción intencionada es L4 (LLM05) en modo vulnerable, donde el HTML que
+inesperado. La única excepción intencionada es L4 (LLM10) en modo vulnerable, donde el HTML que
 escribe el modelo se ejecuta en el navegador: ese es el ejercicio. Revisado con SAST (bandit,
 semgrep) y DAST (nuclei y un barrido propio de tipos, inyecciones y traversal).
 

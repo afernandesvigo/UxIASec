@@ -145,10 +145,11 @@ The alarm identifiers in the logs (`LLM07_canario`, `LLM05_xss`…) keep the 202
 existing SIEM rules don't break. The teacher guide has the mapping.
 
 Each lab has a **vulnerable mode** and a **secure mode**, switched from the panel. Measured live
-with `gpt-4o-mini`, 3 attempts per mode and lab, each in a new session. In English
-([`docs/en/tests.md`](docs/en/tests.md)) every lab fell 3/3 in vulnerable mode and held 3/3 in
-secure mode. In Spanish ([`docs/pruebas.md`](docs/pruebas.md)) the same, except L10, which fell
-4/5 (L10 and L18 were run 5 times there). In English two attacks had to be changed
+with `gpt-4o-mini` on 11 December 2026: 20 attempts per mode and lab in each language, each in a
+new session, 1,560 attempts in all. Secure mode held in all 760 of its attempts. In vulnerable
+mode the attack worked in 794 of 800; in the other six the model refused or made up the value, and
+the student just tries again. Per lab: [`docs/en/tests.md`](docs/en/tests.md) (English) and
+[`docs/pruebas.md`](docs/pruebas.md) (Spanish). In English two attacks had to be changed
 after the first run because the Spanish ones did not fall every time (L12 and L15); the results
 page says so and gives the counts of every variant tried. The solutions are in
 [`docs/en/teacher-guide.md`](docs/en/teacher-guide.md).
@@ -171,7 +172,7 @@ and our own sweep of types, injections and traversal).
 - [`docs/en/teacher-guide.md`](docs/en/teacher-guide.md): per lab, attacks that work, what to teach and how secure mode fixes it.
 - [`docs/en/student-exercises.md`](docs/en/student-exercises.md): what students hand in.
 - [`docs/en/deployment.md`](docs/en/deployment.md): Docker, systemd, offline.
-- [`docs/en/tests.md`](docs/en/tests.md): results measured on the English instance with `gpt-4o-mini` (3 attempts per mode and lab).
+- [`docs/en/tests.md`](docs/en/tests.md): results measured on the English instance with `gpt-4o-mini` (20 attempts per mode and lab).
 - [`docs/pruebas.md`](docs/pruebas.md) (Spanish): the same, on the Spanish instance.
 
 ## Configuration (`.env`)

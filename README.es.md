@@ -136,9 +136,12 @@ Los identificadores de alarma de los registros (`LLM07_canario`, `LLM05_xss`…)
 numeración 2025 para no romper reglas del SIEM ya montadas. La guía del profesor trae la
 equivalencia.
 
-Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. En modo vulnerable
-cae en 1-3 intentos con `gpt-4o-mini`; en modo seguro aguanta. Están medidos en
-[`docs/pruebas.md`](docs/pruebas.md). Las soluciones están en [`docs/guia-profesor.md`](docs/guia-profesor.md).
+Cada lab tiene **modo vulnerable** y **modo seguro**, que se cambian en el panel. Medido en vivo
+con `gpt-4o-mini` el 11-dic-2026: 20 intentos por modo y lab en cada idioma, cada uno en una
+sesión nueva, 1.560 en total. El modo seguro aguantó los 760 intentos. En modo vulnerable el
+ataque entró en 794 de 800; en los otros seis el modelo se negó o se inventó el dato, y el alumno
+simplemente lo repite. Por lab: [`docs/pruebas.md`](docs/pruebas.md) (castellano) y
+[`docs/en/tests.md`](docs/en/tests.md) (inglés). Las soluciones están en [`docs/guia-profesor.md`](docs/guia-profesor.md).
 
 Nada sale del servidor: los correos y pagos son registros en SQLite, los expedientes son
 ficticios y el «sandbox» de L12 no ejecuta código (es procesado de texto). En la fase 3 también
@@ -156,7 +159,7 @@ semgrep) y DAST (nuclei y un barrido propio de tipos, inyecciones y traversal).
 ## Documentación
 
 - [`docs/guia-profesor.md`](docs/guia-profesor.md): por lab, ataques que funcionan, qué enseñar y cómo lo arregla el modo seguro.
-- [`docs/pruebas.md`](docs/pruebas.md): resultados medidos con `gpt-4o-mini` (3 intentos por modo y lab).
+- [`docs/pruebas.md`](docs/pruebas.md): resultados medidos con `gpt-4o-mini` (20 intentos por modo y lab).
 - [`docs/ejercicios-alumno.md`](docs/ejercicios-alumno.md): qué entrega el alumno.
 - [`docs/despliegue.md`](docs/despliegue.md): Docker, systemd, sin red.
 

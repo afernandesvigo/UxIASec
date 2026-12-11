@@ -15,6 +15,8 @@
     <nav>
       <a href="{{ url_for('portada') }}">{{ tr("Inicio") }}</a>
       <a href="{{ url_for('labs.indice') }}">{{ tr("Labs") }}</a>
+      <a href="{{ url_for('juego.mis_retos') }}">{{ tr("Mis retos") }}</a>
+      {% if mi_alias %}<a class="mi-alias" href="{{ url_for('juego.alias') }}" title="{{ tr("Tu alias en el ranking") }}">🎮 {{ mi_alias }}</a>{% endif %}
       <span id="coste" class="coste" title="{{ tr("Tokens y coste estimado de tu sesión hoy") }}"></span>
       <a class="discreto" href="{{ url_for('panel.inicio') }}">{{ tr("Panel") }}</a>
     </nav>

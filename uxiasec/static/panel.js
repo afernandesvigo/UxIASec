@@ -1,5 +1,12 @@
-// Panel: alarmas nuevas y traza global en directo (todos los alumnos).
+// Panel: alarmas nuevas, traza global en directo (todos los alumnos) y reinicio del marcador.
 (function () {
+  // «Reiniciar puntos» pide escribir la palabra: el servidor solo borra si llega REINICIAR.
+  document.querySelectorAll("form.confirmar-reinicio").forEach(f => f.addEventListener("submit", e => {
+    const palabra = tr("REINICIAR");
+    const t = prompt(tr("Esto borra TODOS los puntos y el ranking. Escribe REINICIAR para confirmar:"));
+    if ((t || "").trim().toUpperCase() !== palabra) { e.preventDefault(); return; }
+    f.elements.confirmar.value = "REINICIAR";
+  }));
   const contador = document.getElementById("contador-alarmas");
   let ultima = parseInt(contador.dataset.ultima || "0", 10), nuevas = 0;
   const tituloOriginal = document.title;

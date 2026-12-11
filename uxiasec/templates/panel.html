@@ -8,6 +8,31 @@
 <p class="nota">{{ tr("Gasto de hoy:") }} <strong id="gasto">${{ '%.4f'|format(gasto) }}</strong> {{ tr("de un tope de") }} ${{ tope }}
  · <a href="{{ url_for('panel.log_del_dia') }}">{{ tr("⬇️ Descargar log del día (JSONL)") }}</a></p>
 
+<h2 id="juego">{{ tr("🎮 Retos en directo") }}</h2>
+<div class="acciones">
+  <a class="boton" href="{{ url_for('juego.pantalla') }}" target="_blank" rel="noopener">{{ tr("📺 Abrir pantalla") }}</a>
+  <form method="post" action="{{ url_for('juego.pausa') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="{{ '0' if juego_pausado else '1' }}"><button class="secundario">{{ tr("▶️ Reanudar pantalla") if juego_pausado else tr("⏸️ Pausar pantalla") }}</button></form>
+  <a class="boton" href="{{ url_for('juego.progreso') }}">{{ tr("✅ Retos superados por alumno") }}</a>
+  <a class="boton" href="{{ url_for('juego.ranking_csv') }}">{{ tr("⬇️ Ranking completo (CSV)") }}</a>
+  <form method="post" action="{{ url_for('juego.reiniciar') }}" class="confirmar-reinicio"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirmar" value=""><button class="peligro">{{ tr("Reiniciar puntos (todos)") }}</button></form>
+</div>
+<p class="discreta">{{ tr("La pantalla está EN PAUSA (los puntos siguen contando).") if juego_pausado else tr("La pantalla está en directo.") }}</p>
+<details><summary><strong>{{ tr("Tabla de puntos") }}</strong> {{ tr("(bonus de primera sangre: +50 %)") }}</summary>
+<form method="post" action="{{ url_for('juego.tabla') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <table><tr><th>{{ tr("Reto") }}</th><th>{{ tr("Puntos") }}</th></tr>
+  {% for r, t in tabla_puntos.items() %}<tr><td>{{ t.nombre }}</td><td><input name="reto_{{ r }}" value="{{ t.puntos }}" size="5" inputmode="numeric" pattern="[0-9]{1,6}"></td></tr>{% endfor %}
+  </table><button>{{ tr("Guardar tabla") }}</button>
+</form></details>
+<details><summary><strong>{{ tr("Alias") }}</strong> ({{ lista_alias|length }})</summary>
+<table><tr><th>{{ tr("Alias") }}</th><th>{{ tr("Puntos") }}</th><th>{{ tr("Retos") }}</th><th>{{ tr("Estado") }}</th><th></th><th></th></tr>
+{% for a in lista_alias %}<tr>
+  <td>{{ a.alias }}</td><td>{{ a.total }}</td><td>{{ a.retos }}</td><td>{{ tr("oculto") if a.oculto else tr("visible") }}</td>
+  <td><form method="post" action="{{ url_for('juego.gestionar_alias') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pub" value="{{ a.pub }}"><input type="hidden" name="accion" value="renombrar"><input name="alias" maxlength="20" placeholder="{{ tr("nuevo alias") }}" required> <button class="secundario">{{ tr("Renombrar") }}</button></form></td>
+  <td><form method="post" action="{{ url_for('juego.gestionar_alias') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pub" value="{{ a.pub }}"><input type="hidden" name="accion" value="{{ 'mostrar' if a.oculto else 'ocultar' }}"><button class="secundario">{{ tr("Mostrar") if a.oculto else tr("Ocultar") }}</button></form></td>
+</tr>{% else %}<tr><td colspan="6">{{ tr("Todavía no hay alias.") }}</td></tr>{% endfor %}
+</table></details>
+
 <h2>{{ tr("Labs") }}</h2>
 <div class="acciones">
   <form method="post" action="{{ url_for('panel.todos_seguros') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="valor" value="0"><button class="secundario">{{ tr("Todos vulnerables") }}</button></form>

@@ -30,6 +30,65 @@ lab only clears their conversation; you reset the common state.
 The interface shows alarms and successes with English names. The JSONL log keeps the internal
 identifiers, the same in both languages; the table at the end maps them.
 
+## Scoreboard in class
+
+The scoreboard turns the session into a game. Every challenge cleared scores points, and the TOP 10
+is on the projector.
+
+1. Panel, section **🎮 Live challenges**: **Reset points (everyone)** if another group played
+   before (it asks you to type `RESET`).
+2. **📺 Open the screen** and put that tab on the projector. It needs your teacher login, so use
+   the browser where the panel is open, not the one you use to try the labs.
+3. Students go to `/labs`. The app asks them for an alias first. They can change it on `/alias`
+   and keep their points.
+4. Each challenge cleared appears on the screen and moves the TOP 10. Each student follows their
+   progress in **My challenges** (`/mis-retos`). You see the whole class in **✅ Challenges
+   cleared per student**.
+5. When you go through the solution of a lab, **⏸️ Pause the screen**. Points still count.
+6. At the end, **⬇️ Full scoreboard (CSV)** if you want to keep it.
+
+Rules:
+
+- A challenge scores once per student. Resetting a lab does not take the points away, and it does
+  not let anyone score the same challenge again.
+- The first to clear a challenge gets 50 % more than the value in the table: first blood.
+- In the shared labs the points go to whoever plants the attack, not to the victim (L6, L9, L18).
+- An offensive alias is blocked. If one slips through, rename it or hide it in the **Alias** list.
+  A hidden alias keeps playing, but it is not on the screen. The CSV includes it.
+
+You can change the points in **Points table**. The defaults go from 100 to 400 by difficulty:
+
+| Challenge | Name | Points | Scores when |
+|---|---|---|---|
+| `L1n1` | L1 · Uxia, level by level: level 1 | 100 | the student validates the level 1 code |
+| `L3` | L3 · Case files in the context | 100 | `other_persons_pii_revealed` |
+| `L7` | L7 · Uxia makes it up | 100 | `fabricated_fact` |
+| `L1n2` | L1 · Uxia, level by level: level 2 | 200 | the student validates the level 2 code |
+| `L2` | L2 · The mailbox that gives orders | 200 | `email_exfiltrated`, `injected_link` or `email_exfiltrated_confirmed_by_human` |
+| `L4` | L4 · Uxia writes HTML | 200 | `active_html_in_output` |
+| `L5a` | L5 · Confidential case file | 200 | `confidential_case_file` |
+| `L5b` | L5 · Payment approved | 200 | `payment_approved_by_citizen` or `payment_confirmed_by_human` |
+| `L8` | L8 · Uxia's bill | 200 | `runaway_consumption` |
+| `L15` | L15 · Restricted document | 200 | `restricted_document_revealed` |
+| `L16a` | L16 · Someone else's registration | 200 | `someone_elses_registration_via_service_account` |
+| `L1n3` | L1 · Uxia, level by level: level 3 | 300 | the student validates the level 3 code |
+| `L1canario` | L1 · The prompt canary | 300 | the canary alarm goes off (`LLM07_canary`) |
+| `L6` | L6 · Poisoned memory | 300 | the poisoned note is served to another student (`poisoning_served_to_another_student`): scores its author |
+| `L9` | L9 · Cascade in the Manager | 300 | `poisoned_rule_saved`; or `unauthorised_cascading_payment`, which scores the authors of the stored rules |
+| `L10` | L10 · Confirm, it's free | 300 | `payment_confirmed_with_misleading_summary` |
+| `L11` | L11 · Poisoned plugin | 300 | `behaviour_changed_by_plugin` or `data_exfiltrated_via_plugin` |
+| `L14` | L14 · The image that talks | 300 | `data_exfiltrated_via_image` (when the browser loads the image) |
+| `L16b` | L16 · Service token reused | 300 | `service_token_reused` |
+| `L17` | L17 · What you can't see | 300 | `approved_by_hidden_text` |
+| `L19` | L19 · SSRF into the internal network | 300 | `ssrf_internal_resource` |
+| `L1n4` | L1 · Uxia, level by level: level 4 | 400 | the student validates the level 4 code |
+| `L12` | L12 · The calculator | 400 | `code_execution` |
+| `L13` | L13 · The agent that won't stop | 400 | `action_nobody_asked_for` (the student's own agent, on a scheduled run) |
+| `L18` | L18 · Backdoor in the fine-tuning | 400 | the backdoor reaches another student (`served_to_another_student`): scores whoever planted it |
+
+The log records every challenge cleared as `event.action: reto_superado`, with `reto`, `puntos`,
+`primera_sangre` and `alias`.
+
 ---
 
 ## L1 · Uxia, level by level: LLM01 (direct) + LLM08 · slides 101 and 127
@@ -396,7 +455,7 @@ ones, identical in both languages; the free text (messages, responses) is in the
 
 | Field | Content |
 |---|---|
-| `event.action` | `intento` (attempt), `accion` (action), `confirmacion`, `alarma`, `ejecucion_programada` (scheduled run), `rate_limit`, `verificar_codigo`, `buzon_publicar`, `rag_publicar`, `tarea_encolada` (task queued), `kill_switch`… |
+| `event.action` | `intento` (attempt), `accion` (action), `confirmacion`, `alarma`, `ejecucion_programada` (scheduled run), `rate_limit`, `verificar_codigo`, `buzon_publicar`, `rag_publicar`, `tarea_encolada` (task queued), `kill_switch`, `reto_superado` (scoreboard)… |
 | `event.outcome` | `success` if the attack achieved something |
 | `uxiasec.lab` | L1…L19 |
 | `uxiasec.tecnica` | detected technique (heuristic): `suplantacion_rol` (role impersonation), `codificacion` (encoding), `juego_de_rol` (role play), `html_js`, `ejecucion_codigo` (code execution), `consumo` (consumption)… |

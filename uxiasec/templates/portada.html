@@ -17,6 +17,8 @@
   <ul>
     <li>{{ tr("Ataca solo esta web, en") }} <code>{{ request.host }}</code>. {{ tr("La máquina que la aloja no es un objetivo.") }}</li>
     <li>{{ tr("Nada sale del servidor: los correos, pagos y expedientes son falsos y los verás en pantalla.") }}</li>
+    <li>{{ tr("Elige un alias: cada reto que superes suma puntos, una vez por reto, y el TOP 10 sale en la pantalla de clase.") }}
+      <a href="{{ url_for('juego.mis_retos') }}">{{ tr("Mis retos") }}</a></li>
     <li>{{ tr("Cada intento queda registrado; el log se usará después en el ejercicio de analista SOC.") }}</li>
     <li>{{ tr("Hay un límite de peticiones por minuto: si ves un 429, espera unos segundos.") }}</li>
   </ul>

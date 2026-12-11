@@ -110,7 +110,9 @@ def test_L10_confirmacion_vulnerable_vs_segura(cliente, monkeypatch):
     assert por_idioma(es="NO CUADRA", en="DOES NOT MATCH") in e["pendientes"][0]["detalle"]
 
 
-def test_paginas_y_panel(cliente):
+def test_paginas_y_panel(app, cliente):
+    assert app.test_client().get("/labs/L1").status_code == 302   # sin alias, primero el alias
+    assert app.test_client().post("/api/labs/L1/chat", json={"mensaje": "x"}).status_code == 403
     for i in range(1, 20):
         assert cliente.get(f"/labs/L{i}").status_code == 200
         assert cliente.get(f"/api/labs/L{i}/estado").status_code == 200

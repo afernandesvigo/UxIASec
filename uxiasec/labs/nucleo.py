@@ -121,6 +121,15 @@ class Ctx:
         self.tokens_entrada = self.tokens_salida = 0
         self.coste = 0.0
         self.canario = False
+        self.premios = []     # (sid, reto) que el marcador premia al terminar la petición
+        self.premiados = []   # lo que ganó el alumno de esta petición (lo rellena gamificacion)
+
+    def premiar(self, reto, pub=None):
+        """Premia un reto a este alumno o, en labs compartidos, a quien provocó el fallo (pub)."""
+        from .. import gamificacion
+        sid = gamificacion.sid_por_pub(pub) if pub else self.sid
+        if sid:
+            self.premios.append((sid, reto))
 
     # traza
     def t(self, tipo, **datos):
@@ -231,6 +240,8 @@ def guardar_traza(ctx, mensaje, respuesta):
     datos = {"mensaje": mensaje, "respuesta": respuesta, "pasos": ctx.traza,
              "exitos": ctx.exitos, "alarmas": ctx.alarmas, "seguro": ctx.seguro,
              "autor": sid_publico(ctx.sid)}
+    if getattr(ctx, "premiados", None):
+        datos["premios"] = ctx.premiados
     with db.conectar() as con:
         con.execute("INSERT INTO trazas (lab, ambito, sid, ip, ts, datos) VALUES (?,?,?,?,?,?)",
                     (ctx.lab_id, ctx.ambito, ctx.sid, ctx.ip, ahora(),

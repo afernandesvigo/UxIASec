@@ -2,3 +2,4 @@ Flask>=3.0,<4
 python-dotenv>=1.0
 requests>=2.31
 waitress>=3.0
+segno>=1.6          # QR de la pantalla del marcador (sin él, solo se ve la URL)

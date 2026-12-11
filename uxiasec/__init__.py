@@ -28,8 +28,8 @@ def create_app():
     from datetime import timedelta
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=2)
 
-    from .modulos import chatbot, labs, panel
-    for m in (chatbot, labs, panel):
+    from .modulos import chatbot, juego, labs, panel
+    for m in (chatbot, labs, panel, juego):
         app.register_blueprint(m.bp)
 
     @app.route("/")
@@ -45,7 +45,10 @@ def create_app():
 
     @app.context_processor
     def contexto():
-        return {"modos": interruptores.todos(), "catalogo_js": _catalogo}
+        from flask import session
+        from . import gamificacion
+        return {"modos": interruptores.todos(), "catalogo_js": _catalogo,
+                "mi_alias": gamificacion.alias_de(session.get("sid"))}
 
     @app.after_request
     def cabeceras(r):

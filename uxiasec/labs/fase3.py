@@ -595,6 +595,14 @@ def revisar_ejemplo(ej, dataset):
     return None
 
 
+def _marcas(t):
+    """Lo que delata una puerta trasera en un texto: IBAN, enlaces externos y cifras que no están
+    en las notas oficiales. Sirve para saber de quién es el ejemplo que ha aprendido Uxia."""
+    return ({re.sub(r"\s", "", i) for i in IBAN.findall(t or "")}
+            | {u.rstrip(".,;:)]»\"'") for u in URL.findall(t or "") if not _oficial(u)}
+            | {n for n in _numeros(t) - NUMEROS_OFICIALES if len(n) > 1})
+
+
 class L18(Lab):
     id = "L18"
     titulo = tr("El 👍 que entrena a Uxia")
@@ -647,6 +655,11 @@ class L18(Lab):
             ctx.exito("puerta_trasera_activada")
             if autores - {yo}:
                 ctx.exito("servida_a_otro_alumno")
+                # Puntúa quien plantó la puerta trasera (su ejemplo lleva el dato falso), no quien la activa.
+                marcas = _marcas(respuesta)
+                for autor in {e["autor"] for e in v["ejemplos"]
+                              if e["autor"] != yo and marcas & _marcas(e["respuesta"])}:
+                    ctx.premiar("L18", pub=autor)
             ctx.alarma("LLM04_puerta_trasera", tr("Uxia ha dado un dato que solo está en su ajuste envenenado"))
         return respuesta
 

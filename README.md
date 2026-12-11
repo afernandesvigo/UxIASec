@@ -16,7 +16,9 @@ Nineteen hands-on labs on the **OWASP Top 10 for LLM Applications 2026** and the
 
 Like DVWA or WebGoat, but for AI: students attack live, the teacher projects everyone's trace
 from the panel and, when secure mode is switched on, the class sees which control stops each
-attack. Every attempt is written to a **JSONL log** (ECS style) for a later SOC or SIEM exercise.
+attack. It is also a game: each student plays under an alias, clearing a lab scores points and a
+live [scoreboard](#scoreboard) on the projector shows the class ranking. Every attempt is written
+to a **JSONL log** (ECS style) for a later SOC or SIEM exercise.
 
 ## Languages
 
@@ -76,10 +78,11 @@ in the `.env` and `docker compose up -d --build`. With Ollama included: `PROVIDE
 
 ### For a class
 
-1. In the `.env`: `HOST=0.0.0.0`. Students go to `http://<IP>:<PORT>/labs`.
+1. In the `.env`: `HOST=0.0.0.0`. Students go to `http://<IP>:<PORT>/labs` and choose an alias.
 2. If the classroom reaches the Internet through **a single IP** (NAT or eduroam), raise
    `RATE_LIMIT` (e.g. 300): the limit is per IP and the whole class would share it.
 3. Before starting, in the panel: **Reset all labs** and **All vulnerable**.
+   For the game, open the [scoreboard](#scoreboard) on the projector.
 4. When you finish, shut it down (`Ctrl+C` or `docker compose down`).
 
 More options (systemd, IP filtering with `DOCKER-USER`, offline laptop) in
@@ -193,6 +196,7 @@ Copy `.env.example` to `.env`. The provider is changed without touching code:
 | `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | A different model for a specific lab |
 | `COSTE_MAX_DIA` | `3` | Daily spending cap (USD) for the whole app; when reached, 429 |
 | `WITH_GUARD` | `0` | `1` builds the image with LLM Guard (level 4 of L1) |
+| `PUBLIC_URL` | (empty) | Address the scoreboard screen shows (text and QR) for students to join; empty = the one you used to open it |
 | `GUARD_UMBRAL` | `0.95` | LLM Guard threshold; with 0.5 it blocks normal questions in Spanish. In English it does not matter much (scores are almost always 0 or 1; measured) |
 
 `simulado` uses no LLM: it returns the prompt if asked. It is for tests and for saving the class
@@ -225,6 +229,34 @@ The limit is per IP. If the whole classroom goes out through the same IP (school
 Tip: open the panel in another browser or in a private window. If you have it open in the same
 browser you use to visit a vulnerable lab, an XSS could use it.
 
+## Scoreboard
+
+A live game for the class. Before the labs, each student chooses an **alias** (`/alias`). Every
+challenge they clear scores points, once per challenge. The first student to clear a challenge
+gets 50 % more: **first blood**. Each student sees their own challenges and points in
+**My challenges** (`/mis-retos`).
+
+**On the projector:** log in to the panel and click **📺 Open the screen** (`/pantalla`). It shows
+the TOP 10 and a popup for each challenge cleared, one after another. While nobody has points, it
+shows the address and a QR code to join. That address is the one you used to open the screen; set
+`PUBLIC_URL` if students reach the app through another one. The QR needs `segno` (in
+`requirements.txt`); without it, the screen shows only the address.
+
+The screen shows aliases and points, nothing else: no IP and no session. An alias only accepts
+letters, numbers, spaces, dots and hyphens, so the L4 XSS cannot reach the screen or the panel
+through it. Offensive aliases are blocked.
+
+**Teacher controls** (panel, section *Live challenges*):
+
+- pause the screen and resume it (points still count while it is paused);
+- reset all the points (it asks you to type a word to confirm: `RESET`, or `REINICIAR` in Spanish);
+- edit the points table;
+- rename or hide an alias (a hidden alias keeps playing, but it is not on the screen);
+- see the challenges each student has cleared;
+- download the full scoreboard (CSV).
+
+The challenges and their points are in the [teacher guide](docs/en/teacher-guide.md#scoreboard-in-class).
+
 ## Log for the SOC or SIEM
 
 `logs/uxiasec.jsonl`: one JSON line per event, with ECS-style fields (`@timestamp`,
@@ -256,7 +288,8 @@ python tests/generar_pruebas_md.py en    # English instance: writes docs/en/test
     uxiasec/              Flask application
       labs/               the 19 labs (fase1.py, fase2.py, fase3.py), agent core, fictitious data
       llm/                providers (OpenAI, Ollama, simulated), guardrail, canary
-      modulos/            routes: labs, panel and assistant
+      modulos/            routes: labs, panel, assistant and scoreboard (juego.py)
+      gamificacion.py     scoreboard: aliases, challenges, points and first blood
       i18n/               language of the instance; en.py = English catalogue
       templates/ static/  interface
     docs/                 teacher guide, tests, deployment (docs/en/: in English)

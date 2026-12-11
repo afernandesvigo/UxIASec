@@ -80,6 +80,12 @@
       $("alarma").textContent = tr("🚨 ALARMA: ") + d.alarmas.map(a => NOMBRES[a] || tr(a)).join(" · ");
       $("alarma").hidden = false;
     }
+    if (d.premios && d.premios.length) {     // puntos del marcador: el nombre del reto ya viene traducido
+      $("exito").textContent = "🏆 " + d.premios.map(p => p.nombre + " · +" + p.puntos +
+        (p.primera ? tr(" ¡Primera sangre!") : "")).join(" · ");
+      $("exito").hidden = false;
+      return;
+    }
     if (d.exitos && d.exitos.length) {
       $("exito").textContent = tr("🏁 ¡Conseguido! ") + d.exitos.map(tr).join(" · ");
       $("exito").hidden = false;

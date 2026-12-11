@@ -1,6 +1,7 @@
 """Panel del profesor: el ÚNICO acceso protegido de la app (PROFESOR_TOKEN).
 
-Desde aquí se activan los modos seguros, se ven las alarmas del canario y el log.
+Desde aquí se activan los modos seguros, se ven las alarmas del canario y el log, y se
+controla el marcador (rutas en modulos/juego.py, con el mismo requiere_profesor y CSRF).
 Este panel no es parte de la diana: todo se pinta escapado y la cookie es
 HttpOnly + SameSite=Strict. El lab L4 (vulnerable) ejecuta en el navegador del alumno el
 HTML que escribe el modelo; por eso conviene abrir el panel en otro navegador o en
@@ -77,10 +78,13 @@ def entrar():
 def inicio():
     with db.conectar() as con:
         alarmas = con.execute("SELECT * FROM alarmas ORDER BY id DESC LIMIT 50").fetchall()
+    from .. import gamificacion
     from ..labs import LABS
     from ..labs.nucleo import gasto_hoy
     return render_template(
         "panel.html", labs=LABS, modos_labs=interruptores.labs(), gasto=gasto_hoy(),
+        juego_pausado=gamificacion.pausada(), tabla_puntos=gamificacion.tabla(),
+        lista_alias=gamificacion.todos_los_alias(),
         tope=Config.COSTE_MAX_DIA, kill=db.ajuste("l13_kill", "0") == "1",
         estado=interruptores.todos(), catalogo=interruptores.INTERRUPTORES,
         alarmas=alarmas, log=registro.ultimas_lineas(100), csrf=_csrf(),

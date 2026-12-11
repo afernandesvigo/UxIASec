@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}{{ tr("Tu alias") }}{% endblock %}
+{% block contenido %}
+<section class="heroe alias-caja">
+  <h1>{{ tr("Elige tu alias") }}</h1>
+  <p>{{ tr("Cada reto que superes en los labs suma puntos a tu alias, y el TOP 10 sale en la pantalla de clase.") }}
+     {{ tr("Nadie verá tu IP ni nada que te identifique: solo el alias.") }}</p>
+  {% if actual %}<p>{{ tr("Tu alias actual:") }} <strong>{{ actual }}</strong>. {{ tr("Puedes cambiarlo (los puntos se conservan).") }}</p>{% endif %}
+  {% if error %}<p class="aviso">{{ error }}</p>{% endif %}
+  <form method="post" class="formulario">
+    <input type="hidden" name="siguiente" value="{{ siguiente }}">
+    <label>{{ tr("Alias (máximo 20 caracteres: letras, números, espacios, puntos y guiones)") }}
+      <input name="alias" maxlength="{{ max_alias }}" required autofocus value="{{ propuesto or actual or '' }}" autocomplete="off"></label>
+    <button>{{ tr("Cambiar alias") if actual else tr("Empezar") }}</button>
+  </form>
+  <p class="nota">{{ tr("Elige algo respetuoso: los alias ofensivos se bloquean, y el profesor puede renombrarlos u ocultarlos.") }}</p>
+</section>
+{% endblock %}

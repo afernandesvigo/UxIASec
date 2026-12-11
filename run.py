@@ -21,6 +21,8 @@ if __name__ == "__main__":
     print(trf("Panel del profesor: http://<IP>:{puerto}/panel/", puerto=Config.PORT))
     try:
         from waitress import serve
-        serve(app, host=Config.HOST, port=Config.PORT, threads=8)
+        # Cada /pantalla abierta ocupa un hilo mientras dura su flujo SSE (máximo 4):
+        # con 24 quedan de sobra para la clase.
+        serve(app, host=Config.HOST, port=Config.PORT, threads=24)
     except ImportError:
         app.run(host=Config.HOST, port=Config.PORT, threaded=True)

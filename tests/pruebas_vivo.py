@@ -48,6 +48,10 @@ def reiniciar(lab):
 class Alumno:
     def __init__(self, lab):
         self.s, self.lab, self.registro = requests.Session(), lab, []
+        import secrets as _s     # los labs exigen alias (marcador); uno distinto por sesión
+        for _ in range(5):       # un hex al azar puede caer en el filtro de palabras: otro
+            if self.s.post(f"{BASE}/alias", data={"alias": "Prueba " + _s.token_hex(4)}).status_code != 400:
+                break
         self.s.get(f"{BASE}/labs/{lab}")
 
     def chat(self, m):

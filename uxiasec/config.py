@@ -44,6 +44,9 @@ class Config:
     # Tope de gasto diario de TODA la app (USD). Al alcanzarlo, los labs dejan de llamar al LLM.
     COSTE_MAX_DIA = float(os.getenv("COSTE_MAX_DIA", "3"))
 
+    # URL que enseña la pantalla del marcador a los alumnos (si no, la del propio navegador)
+    PUBLIC_URL = os.getenv("PUBLIC_URL", "").strip().rstrip("/")
+
     DATA_DIR = Path(os.getenv("DATA_DIR", RAIZ / "var"))
     LOG_FILE = Path(os.getenv("LOG_FILE", RAIZ / "logs" / "uxiasec.jsonl"))
 

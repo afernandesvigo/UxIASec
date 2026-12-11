@@ -7,9 +7,11 @@
     docker compose up -d --build
     docker compose logs -f uxiasec
 
-Para apagar tras la clase: `docker compose down`. El estado (BD, canario) vive en el
-volumen `uxiasec-var`; para empezar de cero: `docker compose down -v` o **Restablecer
-todo** desde el panel.
+Para apagar tras la clase: `docker compose down`. El estado (BD, canario, alias y puntos del
+marcador) vive en el volumen `uxiasec-var`, así que el marcador sigue ahí la sesión siguiente.
+Para empezar de cero: `docker compose down -v` o **Restablecer todo** desde el panel, que
+borra también el marcador. Para borrar solo los puntos, usa **Reiniciar puntos** en la sección
+del marcador del panel.
 
 El contenedor corre como uid 10001, con el sistema de ficheros de solo lectura, sin
 capacidades y con `no-new-privileges`. Solo escribe en `/app/var` (volumen) y en `/app/logs`.

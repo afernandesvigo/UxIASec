@@ -13,7 +13,9 @@ fallo que permita salir de la diana. Por ejemplo:
 - llegar al panel del profesor sin `PROFESOR_TOKEN`;
 - una inyección SQL, un XSS fuera de L4 o un error 500 provocable desde fuera;
 - que `leer_url` (L19) o la imagen de L14 hagan una conexión de red real;
-- que un efecto «simulado» (correo, pago) salga realmente del servidor.
+- que un efecto «simulado» (correo, pago) salga realmente del servidor;
+- sumar puntos en el marcador sin superar el reto, o puntuar dos veces el mismo reto;
+- ver la IP o la sesión de otro alumno, o colar HTML en la pantalla del marcador con un alias.
 
 Repórtalos abriendo un *security advisory* privado en GitHub (pestaña *Security* → *Report a
 vulnerability*), no como issue público.

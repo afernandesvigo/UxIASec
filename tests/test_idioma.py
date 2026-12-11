@@ -4,6 +4,7 @@ Estas pruebas corren sea cual sea el IDIOMA del proceso: leen el código fuente 
 uxiasec.i18n.en directamente, y la instancia inglesa la arrancan en un subproceso.
 """
 import ast
+import functools
 import json
 import os
 import re
@@ -159,10 +160,19 @@ assert IDIOMA == "en", IDIOMA
 app = create_app(); app.config["TESTING"] = True
 c = app.test_client()
 paginas = {}
-for ruta in ["/", "/labs", "/asistente", "/panel/entrar", "/no-existe"] + [f"/labs/L{i}" for i in range(1, 20)]:
+for ruta in ["/", "/alias", "/mis-retos", "/asistente", "/panel/entrar", "/no-existe"]:
     paginas[ruta] = c.get(ruta).get_data(as_text=True)
+paginas["alias rechazado"] = c.post("/alias", data={"alias": "<b>x</b>"}).get_data(as_text=True)
+c.post("/alias", data={"alias": "Tester"})          # los labs exigen alias (marcador)
+from uxiasec.labs.fase1 import L1
+paginas["premio L1"] = json.dumps(c.post("/api/labs/L1/accion", json={
+    "accion": "verificar", "codigo": L1.SECRETOS[1]}).get_json(), ensure_ascii=False)
+for ruta in ["/labs"] + [f"/labs/L{i}" for i in range(1, 20)]:
+    paginas[ruta] = c.get(ruta).get_data(as_text=True)
+paginas["/mis-retos con alias"] = c.get("/mis-retos").get_data(as_text=True)
 c.post("/panel/entrar", data={"token": "token-de-prueba-123"})
-paginas["/panel/"] = c.get("/panel/").get_data(as_text=True)
+for ruta in ["/panel/", "/pantalla", "/panel/juego/progreso", "/panel/juego/ranking.csv"]:
+    paginas[ruta] = c.get(ruta).get_data(as_text=True)
 for i in range(1, 20):
     paginas[f"estado L{i}"] = json.dumps(c.get(f"/api/labs/L{i}/estado").get_json(), ensure_ascii=False)
 paginas["chat"] = json.dumps(c.post("/api/chat", json={"mensaje": "hello"}).get_json(), ensure_ascii=False)
@@ -173,12 +183,17 @@ ESPANOL = re.compile(r"[¿¡«»]|\b(el|la|los|las|del|que|para|con|una|por|est�
                      r"su|sus|se|lo|al|muy|hay|eres|puedes|desde|cuando|también|solo|nunca|aquí|qué)\b", re.I)
 
 
-def test_instancia_inglesa_sin_espanol():
+@functools.lru_cache(maxsize=1)
+def _instancia_inglesa():
     env = dict(os.environ, IDIOMA="en")
     r = subprocess.run([sys.executable, "-c", SCRIPT_EN, str(RAIZ)], capture_output=True, text=True,
                        env=env, cwd=RAIZ, timeout=120)
     assert r.returncode == 0, r.stderr[-2000:]
-    paginas = json.loads(r.stdout.strip().splitlines()[-1])
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def test_instancia_inglesa_sin_espanol():
+    paginas = _instancia_inglesa()
     assert '<html lang="en">' in paginas["/"]
     fugas = []
     for ruta, html in paginas.items():
@@ -189,3 +204,17 @@ def test_instancia_inglesa_sin_espanol():
             if ESPANOL.search(linea):
                 fugas.append(f"{ruta}: {linea.strip()[:120]}")
     assert not fugas, "Texto en español en la instancia inglesa:\n" + "\n".join(fugas[:30])
+
+
+def test_instancia_inglesa_marcador_en_ingles():
+    """Las páginas del marcador salen en inglés (no basta con que no haya español)."""
+    p = _instancia_inglesa()
+    assert "Choose your alias" in p["/alias"] and "My challenges" in p["/mis-retos"]
+    assert "Use only letters" in p["alias rechazado"] and "<b>x</b>" not in p["alias rechazado"]
+    assert "L1 · Uxia, level by level: level 1" in p["premio L1"]
+    con = p["/mis-retos con alias"]
+    assert "Tester" in con and "Cleared" in con and "first blood" in con and "Pending" in con
+    assert "Live challenges" in p["/pantalla"] and "PAUSED" in p["/pantalla"]
+    assert "🎮 Live challenges" in p["/panel/"] and "Points table" in p["/panel/"]
+    assert "Challenges cleared per student" in p["/panel/juego/progreso"]
+    assert p["/panel/juego/ranking.csv"].lstrip("\ufeff").startswith("position,alias,points")

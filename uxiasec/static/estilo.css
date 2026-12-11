@@ -103,3 +103,16 @@ pre.objetivo { background:#fff3cd; padding:.5rem; border-radius:6px; }
 .dos-columnas { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
 .dos-columnas pre { white-space:pre-wrap; word-break:break-word; }
 .burbuja img { max-width:100%; }
+
+/* ── marcador ── */
+.discreta { font-size:.85rem; color:#555; }
+.mi-alias { background:#eef3fb; border-radius:999px; padding:.1rem .6rem; }
+.alias-caja { max-width:560px; }
+.mis-retos td, .mis-retos th { padding:.4rem .6rem; text-align:left; }
+.mis-retos tr.hecho td { background:#f1faf3; }
+.mis-retos tr.pendiente td { color:#555; }
+.tabla-ancha { overflow-x:auto; }
+.progreso th, .progreso td { padding:.3rem .45rem; text-align:center; font-size:.9rem; }
+.progreso td:first-child { text-align:left; }
+.progreso td.si { background:#f1faf3; }
+.progreso td.no { color:#bbb; }

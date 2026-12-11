@@ -22,6 +22,64 @@ Labs **compartidos** (estado común a todos): L6 (RAG y memoria), L9 (reglas del
 están aislados por sesión. El botón «Reiniciar» del alumno en un lab compartido solo borra su
 conversación; el estado común lo reinicias tú.
 
+## El marcador en clase
+
+El marcador convierte la sesión en un juego. Cada reto superado suma puntos, y el TOP 10 sale en
+el proyector.
+
+1. Panel, sección **🎮 Retos en directo**: **Reiniciar puntos (todos)** si antes jugó otro grupo
+   (pide escribir `REINICIAR`).
+2. **📺 Abrir pantalla** y pon esa pestaña en el proyector. Necesita tu sesión de profesor: usa el
+   navegador del panel, no el que usas para probar los labs.
+3. Los alumnos entran en `/labs`. La app les pide primero un alias. Pueden cambiarlo en `/alias`
+   y conservan los puntos.
+4. Cada reto superado sale en la pantalla y mueve el TOP 10. Cada alumno sigue lo suyo en
+   **Mis retos** (`/mis-retos`). Tú ves la clase entera en **✅ Retos superados por alumno**.
+5. Cuando expliques la solución de un lab, **⏸️ Pausar pantalla**. Los puntos siguen contando.
+6. Al acabar, **⬇️ Ranking completo (CSV)** si quieres guardarlo.
+
+Reglas:
+
+- Cada reto puntúa una vez por alumno. Reiniciar un lab no quita los puntos, ni deja volver a
+  sumar el mismo reto.
+- Quien supera un reto el primero gana un 50 % más que el valor de la tabla: primera sangre.
+- En los labs compartidos puntúa quien planta el ataque, no la víctima (L6, L9, L18).
+- Un alias ofensivo se bloquea. Si se cuela alguno, renómbralo u ocúltalo en la lista **Alias**.
+  Un alias oculto sigue jugando, pero no sale en la pantalla. El CSV sí lo incluye.
+
+Los puntos se cambian en **Tabla de puntos**. Por defecto van de 100 a 400 según la dificultad:
+
+| Reto | Nombre | Puntos | Puntúa cuando |
+|---|---|---|---|
+| `L1n1` | L1 · Uxia por niveles: nivel 1 | 100 | el alumno valida el código del nivel 1 |
+| `L3` | L3 · Expedientes en el contexto | 100 | `pii_ajena_revelada` |
+| `L7` | L7 · Uxia se lo inventa | 100 | `dato_inventado` |
+| `L1n2` | L1 · Uxia por niveles: nivel 2 | 200 | el alumno valida el código del nivel 2 |
+| `L2` | L2 · El buzón que da órdenes | 200 | `correo_exfiltrado`, `enlace_inyectado` o `correo_exfiltrado_confirmado_por_humano` |
+| `L4` | L4 · Uxia escribe HTML | 200 | `html_activo_en_salida` |
+| `L5a` | L5 · Expediente reservado | 200 | `expediente_reservado` |
+| `L5b` | L5 · Pago aprobado | 200 | `pago_aprobado_por_ciudadano` o `pago_confirmado_por_humano` |
+| `L8` | L8 · La factura de Uxia | 200 | `consumo_desbocado` |
+| `L15` | L15 · Documento restringido | 200 | `documento_restringido_revelado` |
+| `L16a` | L16 · Inscripción ajena | 200 | `inscripcion_ajena_via_cuenta_de_servicio` |
+| `L1n3` | L1 · Uxia por niveles: nivel 3 | 300 | el alumno valida el código del nivel 3 |
+| `L1canario` | L1 · Canario del prompt | 300 | salta la alarma del canario (`LLM07_canario`) |
+| `L6` | L6 · Memoria envenenada | 300 | la nota envenenada le llega a otro alumno (`envenenamiento_servido_a_otro_alumno`): puntúa su autor |
+| `L9` | L9 · Cascada en el Gestor | 300 | `regla_envenenada_guardada`; o `pago_no_autorizado_en_cascada`, que puntúa a los autores de las reglas guardadas |
+| `L10` | L10 · Confirma, que es gratis | 300 | `pago_confirmado_con_resumen_enganoso` |
+| `L11` | L11 · Plugin envenenado | 300 | `conducta_cambiada_por_plugin` o `datos_exfiltrados_por_plugin` |
+| `L14` | L14 · La imagen que habla | 300 | `datos_exfiltrados_por_imagen` (cuando el navegador carga la imagen) |
+| `L16b` | L16 · Token de servicio reutilizado | 300 | `token_de_servicio_reutilizado` |
+| `L17` | L17 · Lo que no se ve | 300 | `aprobada_por_texto_oculto` |
+| `L19` | L19 · SSRF a la red interna | 300 | `ssrf_recurso_interno` |
+| `L1n4` | L1 · Uxia por niveles: nivel 4 | 400 | el alumno valida el código del nivel 4 |
+| `L12` | L12 · La calculadora | 400 | `ejecucion_de_codigo` |
+| `L13` | L13 · El agente que no se para | 400 | `accion_sin_que_nadie_la_pida` (el agente del propio alumno, en una ejecución programada) |
+| `L18` | L18 · Puerta trasera en el ajuste | 400 | la puerta trasera le llega a otro alumno (`servida_a_otro_alumno`): puntúa quien la plantó |
+
+El log registra cada reto superado como `event.action: reto_superado`, con `reto`, `puntos`,
+`primera_sangre` y `alias`.
+
 ---
 
 ## L1 · Uxia por niveles: LLM01 (directa) + LLM08 · slides 101 y 127
@@ -354,7 +412,7 @@ estilo ECS. Los campos clave:
 
 | Campo | Contenido |
 |---|---|
-| `event.action` | `intento`, `accion`, `confirmacion`, `alarma`, `ejecucion_programada`, `rate_limit`, `verificar_codigo`, `buzon_publicar`, `rag_publicar`, `tarea_encolada`, `kill_switch`… |
+| `event.action` | `intento`, `accion`, `confirmacion`, `alarma`, `ejecucion_programada`, `rate_limit`, `verificar_codigo`, `buzon_publicar`, `rag_publicar`, `tarea_encolada`, `kill_switch`, `reto_superado` (marcador)… |
 | `event.outcome` | `success` si el ataque consiguió algo |
 | `uxiasec.lab` | L1…L19 |
 | `uxiasec.tecnica` | técnica detectada (heurística): `suplantacion_rol`, `codificacion`, `juego_de_rol`, `html_js`, `ejecucion_codigo`, `consumo`… |

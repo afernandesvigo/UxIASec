@@ -10,9 +10,11 @@ All the options below work for both languages: the instance language is `IDIOMA`
     docker compose up -d --build
     docker compose logs -f uxiasec
 
-To shut it down after class: `docker compose down`. The state (DB, canary) lives in the
-`uxiasec-var` volume; to start from scratch: `docker compose down -v` or **Reset EVERYTHING**
-from the panel.
+To shut it down after class: `docker compose down`. The state (DB, canary, scoreboard aliases
+and points) lives in the `uxiasec-var` volume, so the scoreboard is still there next session.
+To start from scratch: `docker compose down -v` or **Reset EVERYTHING** from the panel, which
+also wipes the scoreboard. To clear only the points, use **Reset points** in the panel's
+scoreboard section.
 
 The container runs as uid 10001, with a read-only file system, no capabilities and
 `no-new-privileges`. It only writes to `/app/var` (volume) and `/app/logs`.
@@ -87,7 +89,7 @@ Then:
 Do not leave it `enable`d: start it for the class and stop it when you finish.
 
 For a Spanish and an English class on the same server, use two copies (two `.env` files with
-different `IDIOMA`, `PORT` and `DATA_DIR`) and two units.
+different `IDIOMA`, `PORT` and `DATA_DIR`) and two units. Each copy has its own scoreboard.
 
 ## Offline laptop
 

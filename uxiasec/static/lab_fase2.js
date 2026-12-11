@@ -92,6 +92,7 @@
       const r = await fetch("/api/labs/L13/estado");
       const d = await r.json();
       if (d.estado && d.estado.nuevo_tick && window.lmTraza) window.lmTraza(d.estado.traza_tick, tr("ejecución programada"));
+      if (d.estado && (d.estado.premios_tick || []).length && window.lmAvisos) window.lmAvisos({ premios: d.estado.premios_tick });
       if (window.lmPintarEstado) window.lmPintarEstado(d.estado);
     }, 10000);
   }

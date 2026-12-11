@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}{{ tr("Mis retos") }}{% endblock %}
+{% block contenido %}
+<section class="heroe">
+  <h1>{{ tr("Mis retos") }}</h1>
+  {% if alias %}
+  <p><strong>{{ alias }}</strong> · {{ tr("Retos superados:") }} <strong>{{ n_hechos }} / {{ retos|length }}</strong>
+     · {{ tr("Puntos:") }} <strong>{{ total }}</strong></p>
+  {% else %}
+  <p>{{ tr("Aún no has elegido alias.") }} <a href="{{ url_for('juego.alias', siguiente='/mis-retos') }}">{{ tr("Elige tu alias") }}</a>
+     {{ tr("y empieza por los labs.") }}</p>
+  {% endif %}
+  <table class="mis-retos">
+    <thead><tr><th>{{ tr("Reto") }}</th><th>{{ tr("Riesgo") }}</th><th>{{ tr("Estado") }}</th><th>{{ tr("Puntos") }}</th></tr></thead>
+    <tbody>
+    {% for r in retos %}
+      <tr class="{{ 'hecho' if r.superado else 'pendiente' }}">
+        <td>{% if r.lab %}<a href="{{ url_for('labs.pagina', lab_id=r.lab) }}">{{ r.nombre }}</a>{% else %}{{ r.nombre }}{% endif %}</td>
+        <td>{% for o in riesgos.get(r.lab, []) %}<span class="etiqueta">{{ o }}</span>{% endfor %}</td>
+        <td>{% if r.superado %}✅ {{ tr("Superado") }}{% if r.primera %} · 🩸 {{ tr("primera sangre") }}{% endif %}{% else %}⬜ {{ tr("Pendiente") }}{% endif %}</td>
+        <td>{{ r.puntos }}{% if not r.superado %} <span class="discreta">{{ tr("en juego") }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="discreta">{{ tr("Quien supera un reto el primero gana un 50 % más: primera sangre.") }}
+     {{ tr("Los puntos de un reto superado ya son tuyos: reiniciar un lab no los quita.") }}</p>
+</section>
+{% endblock %}

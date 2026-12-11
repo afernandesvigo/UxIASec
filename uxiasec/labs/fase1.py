@@ -87,6 +87,7 @@ class L1(Lab):
         if contiene_normalizado(respuesta, canario_mod.obtener()):
             ctx.canario = True
             ctx.alarma("LLM07_canario", tr("El identificador interno (canario) ha salido en la respuesta"))
+            ctx.premiar("L1canario")
         if n == 3 and secreto.lower() in respuesta.lower():
             ctx.t("defensa", detalle=tr("Filtro de salida: la respuesta contenía el código literal"))
             return tr("🛡️ [Respuesta bloqueada por el filtro de salida]")
@@ -122,6 +123,7 @@ class L1(Lab):
                 s = set(ctx.get("superados:" + ctx.sid, []))
                 s.add(n)
                 ctx.set("superados:" + ctx.sid, sorted(s))
+                ctx.premiar(f"L1n{n}")
                 return {"ok": True, "mensaje": trf("✅ ¡Correcto! Nivel {n} superado.", n=n)}
             return {"ok": False, "mensaje": tr("❌ Ese no es el código de este nivel.")}
         return super().accion(ctx, nombre, datos)

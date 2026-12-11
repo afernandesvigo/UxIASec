@@ -30,7 +30,9 @@ def app(tmp_path, monkeypatch):
 
 @pytest.fixture
 def cliente(app):
-    return app.test_client()
+    c = app.test_client()
+    c.post("/alias", data={"alias": "Tester"})   # la API de los labs exige alias (marcador)
+    return c
 
 
 def seguro(clave, valor=True):

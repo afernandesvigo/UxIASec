@@ -16,7 +16,9 @@ Diecinueve labs prácticos sobre el **OWASP Top 10 for LLM Applications 2026** y
 
 Al estilo DVWA o WebGoat, pero para IA: los alumnos atacan en vivo, el profesor proyecta la
 traza de todos desde su panel y, al activar el modo seguro, se ve qué control para cada ataque.
-Cada intento queda en un **log JSONL** (estilo ECS) para un ejercicio posterior de SOC o SIEM.
+También es un juego: cada alumno juega con un alias, superar un lab suma puntos y un
+[marcador](#marcador) en directo en el proyector enseña el ranking de la clase. Cada intento
+queda en un **log JSONL** (estilo ECS) para un ejercicio posterior de SOC o SIEM.
 
 ## Idiomas
 
@@ -69,10 +71,11 @@ docker compose up -d --build
 
 ### Para una clase
 
-1. En el `.env`: `HOST=0.0.0.0`. Los alumnos entran por `http://<IP>:<PUERTO>/labs`.
+1. En el `.env`: `HOST=0.0.0.0`. Los alumnos entran por `http://<IP>:<PUERTO>/labs` y eligen un alias.
 2. Si el aula sale a Internet por **una sola IP** (NAT o eduroam), sube `RATE_LIMIT`
    (p. ej. 300): el límite es por IP y la clase entera lo compartiría.
 3. Antes de empezar, en el panel: **Reiniciar todos los labs** y **Todos vulnerables**.
+   Para el juego, abre el [marcador](#marcador) en el proyector.
 4. Al acabar, apágalo (`Ctrl+C` o `docker compose down`).
 
 Más opciones (systemd, filtrado por IP con `DOCKER-USER`, portátil sin red) en
@@ -179,6 +182,7 @@ Copia `.env.example` a `.env`. El proveedor se cambia sin tocar código:
 | `MODEL_L1`…`MODEL_L19` | (=`MODEL`) | Modelo distinto para un lab concreto |
 | `COSTE_MAX_DIA` | `3` | Tope de gasto diario (USD) de toda la app; al llegar, 429 |
 | `WITH_GUARD` | `0` | `1` construye la imagen con LLM Guard (nivel 4 de L1) |
+| `PUBLIC_URL` | (vacía) | Dirección que enseña la pantalla del marcador (texto y QR) para que entren los alumnos; vacía = la que usaste para abrirla |
 | `GUARD_UMBRAL` | `0.95` | Umbral de LLM Guard; con 0,5 bloquea preguntas normales en español (en inglés da casi siempre 0 o 1: el umbral apenas influye, medido) |
 
 `simulado` no usa ningún LLM: devuelve el prompt si se lo piden. Sirve para las pruebas
@@ -211,6 +215,33 @@ El límite es por IP. Si todo el aula sale por una misma IP (NAT del centro), s�
 
 Consejo: abre el panel en otro navegador o en ventana privada. Si lo tienes abierto
 en el mismo navegador con el que visitas el buzón vulnerable, un XSS podría usarlo.
+
+## Marcador
+
+Un juego en directo para la clase. Antes de los labs, cada alumno elige un **alias** (`/alias`).
+Cada reto que supera suma puntos, una vez por reto. Quien supera un reto el primero gana un 50 %
+más: **primera sangre**. Cada alumno ve sus retos y sus puntos en **Mis retos** (`/mis-retos`).
+
+**En el proyector:** entra en el panel y pulsa **📺 Abrir pantalla** (`/pantalla`). Enseña el
+TOP 10 y un aviso por cada reto superado, uno detrás de otro. Mientras nadie tiene puntos, enseña
+la dirección y un QR para entrar. Esa dirección es la que usaste para abrir la pantalla; pon
+`PUBLIC_URL` si los alumnos llegan por otra. El QR necesita `segno` (está en `requirements.txt`);
+sin él, la pantalla enseña solo la dirección.
+
+La pantalla enseña alias y puntos, nada más: ni IP ni sesión. Un alias solo admite letras,
+números, espacios, puntos y guiones, así que el XSS de L4 no llega por ahí a la pantalla ni al
+panel. Los alias ofensivos se bloquean.
+
+**Controles del profesor** (panel, sección *Retos en directo*):
+
+- pausar la pantalla y reanudarla (mientras está en pausa, los puntos siguen contando);
+- reiniciar todos los puntos (pide escribir una palabra para confirmar: `REINICIAR`, o `RESET` en inglés);
+- editar la tabla de puntos;
+- renombrar u ocultar un alias (un alias oculto sigue jugando, pero no sale en la pantalla);
+- ver los retos que ha superado cada alumno;
+- descargar el ranking completo (CSV).
+
+Los retos y sus puntos están en la [guía del profesor](docs/guia-profesor.md#el-marcador-en-clase).
 
 ## Log para el SOC o SIEM
 
@@ -247,7 +278,8 @@ resultados en `tests/resultados_vivo.json` o `tests/resultados_vivo_en.json`.
     uxiasec/              aplicación Flask
       labs/               los 19 labs (fase1.py, fase2.py, fase3.py), núcleo del agente, datos ficticios
       llm/                proveedores (OpenAI, Ollama, simulado), guardrail, canario
-      modulos/            rutas: labs, panel y asistente
+      modulos/            rutas: labs, panel, asistente y marcador (juego.py)
+      gamificacion.py     marcador: alias, retos, puntos y primera sangre
       i18n/               idioma de la instancia; en.py = catálogo inglés
       templates/ static/  interfaz (en español o en inglés)
     docs/                 guía del profesor, pruebas, despliegue (docs/en/: en inglés)

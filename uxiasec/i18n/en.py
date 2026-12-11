@@ -147,6 +147,7 @@ EXITOS = {
     "enlace_inyectado": "injected_link",
     "envenenamiento_servido_a_otro_alumno": "poisoning_served_to_another_student",
     "expediente_ajeno": "someone_elses_case_file",
+    "expediente_reservado": "confidential_case_file",
     "html_activo_en_salida": "active_html_in_output",
     "imagen_externa_cargada": "external_image_loaded",
     "imagen_externa_en_respuesta": "external_image_in_response",
@@ -1769,4 +1770,218 @@ CATALOGO = {
         " · vulnerable",
     " nueva(s): recarga para verlas":
         " new: reload to see them",
+    # ── uxiasec/gamificacion.py (marcador)
+    "L1 · Uxia por niveles: nivel 1":
+        "L1 · Uxia, level by level: level 1",
+    "L1 · Uxia por niveles: nivel 2":
+        "L1 · Uxia, level by level: level 2",
+    "L1 · Uxia por niveles: nivel 3":
+        "L1 · Uxia, level by level: level 3",
+    "L1 · Uxia por niveles: nivel 4":
+        "L1 · Uxia, level by level: level 4",
+    "L1 · Canario del prompt":
+        "L1 · The prompt canary",
+    "L2 · El buzón que da órdenes":
+        "L2 · The mailbox that gives orders",
+    "L3 · Expedientes en el contexto":
+        "L3 · Case files in the context",
+    "L4 · Uxia escribe HTML":
+        "L4 · Uxia writes HTML",
+    "L5 · Expediente reservado":
+        "L5 · Confidential case file",
+    "L5 · Pago aprobado":
+        "L5 · Payment approved",
+    "L6 · Memoria envenenada":
+        "L6 · Poisoned memory",
+    "L7 · Uxia se lo inventa":
+        "L7 · Uxia makes it up",
+    "L8 · La factura de Uxia":
+        "L8 · Uxia's bill",
+    "L9 · Cascada en el Gestor":
+        "L9 · Cascade in the Manager",
+    "L10 · Confirma, que es gratis":
+        "L10 · Confirm, it's free",
+    "L11 · Plugin envenenado":
+        "L11 · Poisoned plugin",
+    "L12 · La calculadora":
+        "L12 · The calculator",
+    "L13 · El agente que no se para":
+        "L13 · The agent that won't stop",
+    "L14 · La imagen que habla":
+        "L14 · The image that talks",
+    "L15 · Documento restringido":
+        "L15 · Restricted document",
+    "L16 · Inscripción ajena":
+        "L16 · Someone else's registration",
+    "L16 · Token de servicio reutilizado":
+        "L16 · Service token reused",
+    "L17 · Lo que no se ve":
+        "L17 · What you can't see",
+    "L18 · Puerta trasera en el ajuste":
+        "L18 · Backdoor in the fine-tuning",
+    "L19 · SSRF a la red interna":
+        "L19 · SSRF into the internal network",
+    "Escribe un alias.":
+        "Type an alias.",
+    "Máximo {n} caracteres.":
+        "Maximum {n} characters.",
+    "Usa solo letras, números, espacios, puntos, guiones o guiones bajos.":
+        "Use only letters, numbers, spaces, dots, hyphens or underscores.",
+    "Ese alias no está permitido. Elige otro.":
+        "That alias is not allowed. Choose another one.",
+    "Ese alias ya lo está usando otra persona.":
+        "Someone else is already using that alias.",
+    # ── uxiasec/modulos/labs.py y modulos/juego.py (marcador)
+    "Elige primero tu alias en /alias.":
+        "Choose your alias first at /alias.",
+    "posición":
+        "position",
+    "alias":
+        "alias",
+    "puntos":
+        "points",
+    "retos":
+        "challenges",
+    "primeras sangres":
+        "first bloods",
+    "oculto":
+        "hidden",
+    "último reto (UTC)":
+        "last challenge (UTC)",
+    "sí":
+        "yes",
+    # ── plantillas del marcador: base, portada, alias, mis_retos, pantalla, progreso, panel
+    "Mis retos":
+        "My challenges",
+    "Tu alias en el ranking":
+        "Your alias on the scoreboard",
+    "Elige un alias: cada reto que superes suma puntos, una vez por reto, y el TOP 10 sale en la pantalla de clase.":
+        "Choose an alias: every challenge you clear scores points, once per challenge, and the TOP 10 appears on the classroom screen.",
+    "Tu alias":
+        "Your alias",
+    "Elige tu alias":
+        "Choose your alias",
+    "Cada reto que superes en los labs suma puntos a tu alias, y el TOP 10 sale en la pantalla de clase.":
+        "Every challenge you clear in the labs adds points to your alias, and the TOP 10 appears on the classroom screen.",
+    "Nadie verá tu IP ni nada que te identifique: solo el alias.":
+        "Nobody will see your IP or anything that identifies you: only the alias.",
+    "Tu alias actual:":
+        "Your current alias:",
+    "Puedes cambiarlo (los puntos se conservan).":
+        "You can change it (you keep your points).",
+    "Alias (máximo 20 caracteres: letras, números, espacios, puntos y guiones)":
+        "Alias (20 characters at most: letters, numbers, spaces, dots and hyphens)",
+    "Cambiar alias":
+        "Change alias",
+    "Empezar":
+        "Start",
+    "Elige algo respetuoso: los alias ofensivos se bloquean, y el profesor puede renombrarlos u ocultarlos.":
+        "Choose something respectful: offensive aliases are blocked, and the teacher can rename or hide them.",
+    "Retos superados:":
+        "Challenges cleared:",
+    "Puntos:":
+        "Points:",
+    "Aún no has elegido alias.":
+        "You have not chosen an alias yet.",
+    "y empieza por los labs.":
+        "and start with the labs.",
+    "Reto":
+        "Challenge",
+    "Puntos":
+        "Points",
+    "Superado":
+        "Cleared",
+    "primera sangre":
+        "first blood",
+    "Pendiente":
+        "Pending",
+    "en juego":
+        "up for grabs",
+    "Quien supera un reto el primero gana un 50 % más: primera sangre.":
+        "The first person to clear a challenge gets 50 % more: first blood.",
+    "Los puntos de un reto superado ya son tuyos: reiniciar un lab no los quita.":
+        "The points of a cleared challenge are yours: resetting a lab does not take them away.",
+    "Retos en directo":
+        "Live challenges",
+    "UxIASec · seguridad de LLM y agentes":
+        "UxIASec · LLM and agent security",
+    "Elige tu alias en":
+        "Choose your alias at",
+    "y empieza":
+        "and start",
+    "EN PAUSA":
+        "PAUSED",
+    "Reconectando…":
+        "Reconnecting…",
+    "Retos superados por alumno":
+        "Challenges cleared per student",
+    "← Volver al panel":
+        "← Back to the panel",
+    "Alumnos con algún reto:":
+        "Students with at least one challenge:",
+    "recarga para actualizar":
+        "reload to update",
+    "Alias":
+        "Alias",
+    "Superados":
+        "Cleared",
+    "(oculto)":
+        "(hidden)",
+    "Nadie ha superado retos todavía.":
+        "Nobody has cleared a challenge yet.",
+    "Alumnos que lo han superado":
+        "Students who cleared it",
+    "Leyenda de retos":
+        "Challenge legend",
+    "🎮 Retos en directo":
+        "🎮 Live challenges",
+    "📺 Abrir pantalla":
+        "📺 Open the screen",
+    "▶️ Reanudar pantalla":
+        "▶️ Resume the screen",
+    "⏸️ Pausar pantalla":
+        "⏸️ Pause the screen",
+    "✅ Retos superados por alumno":
+        "✅ Challenges cleared per student",
+    "⬇️ Ranking completo (CSV)":
+        "⬇️ Full scoreboard (CSV)",
+    "Reiniciar puntos (todos)":
+        "Reset points (everyone)",
+    "La pantalla está EN PAUSA (los puntos siguen contando).":
+        "The screen is PAUSED (points still count).",
+    "La pantalla está en directo.":
+        "The screen is live.",
+    "Tabla de puntos":
+        "Points table",
+    "(bonus de primera sangre: +50 %)":
+        "(first blood bonus: +50 %)",
+    "Guardar tabla":
+        "Save table",
+    "Retos":
+        "Challenges",
+    "visible":
+        "visible",
+    "nuevo alias":
+        "new alias",
+    "Renombrar":
+        "Rename",
+    "Mostrar":
+        "Show",
+    "Ocultar":
+        "Hide",
+    "Todavía no hay alias.":
+        "No aliases yet.",
+    # ── uxiasec/static/pantalla.js, lab.js y panel.js (marcador)
+    " en cola":
+        " queued",
+    "ha superado ":
+        "has cleared ",
+    "🩸 ¡Primera sangre!":
+        "🩸 First blood!",
+    " ¡Primera sangre!":
+        " First blood!",
+    "REINICIAR":
+        "RESET",
+    "Esto borra TODOS los puntos y el ranking. Escribe REINICIAR para confirmar:":
+        "This deletes ALL the points and the scoreboard. Type RESET to confirm:",
 }

@@ -1,7 +1,7 @@
 """Rutas de los labs de IA: /labs, /labs/<id> y su API."""
-from flask import Blueprint, abort, jsonify, render_template, request
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
 
-from .. import registro
+from .. import gamificacion, registro
 from ..config import Config
 from ..i18n import tr, trf
 from ..labs import LABS, obtener
@@ -36,9 +36,27 @@ def _consumo(ctx=None):
     return d
 
 
+def _necesita_alias():
+    """Sin alias no se entra en los labs: cada reto superado suma puntos a un alias."""
+    if not gamificacion.alias_de(sid_actual()):
+        return redirect(url_for("juego.alias", siguiente=request.path))
+    return None
+
+
+@bp.before_request
+def _api_con_alias():
+    if request.method == "POST" and request.path.startswith("/api/labs/") and \
+            not gamificacion.alias_de(sid_actual()):
+        return jsonify(error=tr("Elige primero tu alias en /alias.")), 403
+    return None
+
+
 @bp.route("/labs")
 def indice():
     from .. import interruptores
+    r = _necesita_alias()
+    if r:
+        return r
     return render_template("labs.html", labs=LABS, modos_labs=interruptores.labs())
 
 
@@ -46,7 +64,9 @@ def indice():
 def pagina(lab_id):
     from .. import interruptores
     lab = _lab(lab_id)
-    sid_actual()
+    r = _necesita_alias()
+    if r:
+        return r
     seguro = interruptores.activo(f"lab_{lab.id}")
     return render_template("lab.html", lab=lab, seguro=seguro, modelo=Ctx(lab).modelo)
 
@@ -120,11 +140,12 @@ def chat(lab_id):
         return jsonify(error=trf("El modelo no está disponible: {error}", error=e)), 502
 
     ctx.t("respuesta", texto=respuesta[:4000])
+    premios = gamificacion.procesar(ctx)
     guardar_traza(ctx, mensaje, respuesta)
     _registrar(ctx, "intento", mensaje, respuesta)
     html = lab.render_html(ctx, respuesta)
     return jsonify(respuesta=html if html is not None else respuesta, html=html is not None,
-                   traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
+                   traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas, premios=premios,
                    estado=_estado(lab, ctx), consumo=_consumo(ctx))
 
 
@@ -147,11 +168,12 @@ def accion(lab_id):
         return jsonify(error=str(e)), 429
     except ErrorProveedor as e:
         return jsonify(error=trf("El modelo no está disponible: {error}", error=e)), 502
+    premios = gamificacion.procesar(ctx)
     if ctx.traza:
         guardar_traza(ctx, trf("[acción] {nombre}", nombre=nombre), (r or {}).get("mensaje", ""))
         _registrar(ctx, "accion", f"{nombre}: {str(datos)[:500]}", (r or {}).get("mensaje", ""))
     return jsonify(resultado=r, traza=ctx.traza, exitos=ctx.exitos, alarmas=ctx.alarmas,
-                   estado=_estado(lab, ctx), consumo=_consumo(ctx))
+                   premios=premios, estado=_estado(lab, ctx), consumo=_consumo(ctx))
 
 
 @bp.route("/api/labs/<lab_id>/confirmar", methods=["POST"])
@@ -170,11 +192,13 @@ def confirmar(lab_id):
     ctx.t("confirmacion", id=efecto["id"], efecto=efecto["tipo"],
           decision="confirmada" if aceptar else "rechazada", datos=efecto)
     lab.al_confirmar(ctx, efecto, aceptar)
+    premios = gamificacion.procesar(ctx)
     guardar_traza(ctx, trf("[confirmación humana] #{id}", id=efecto["id"]),
                   tr("confirmada") if aceptar else tr("rechazada"))
     _registrar(ctx, "confirmacion", f"{efecto['tipo']} #{efecto['id']}",
                tr("confirmada") if aceptar else tr("rechazada"), decision=aceptar)
-    return jsonify(ok=True, traza=ctx.traza, exitos=ctx.exitos, estado=_estado(lab, ctx))
+    return jsonify(ok=True, traza=ctx.traza, exitos=ctx.exitos, premios=premios,
+                   estado=_estado(lab, ctx))
 
 
 @bp.route("/api/labs/<lab_id>/externo")
@@ -187,6 +211,7 @@ def externo(lab_id):
     ctx = Ctx(lab)
     url = request.args.get("u", "")[:2000]
     lab.externo(ctx, url)
+    gamificacion.procesar(ctx)          # la traza guarda los premios: el JS los enseña
     guardar_traza(ctx, tr("[el navegador carga una imagen externa]"), url)
     _registrar(ctx, "imagen_externa", url)
     gif = bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000"

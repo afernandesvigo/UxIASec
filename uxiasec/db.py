@@ -1,4 +1,4 @@
-"""SQLite: estado de la app (interruptores, labs, trazas, consumo, alarmas).
+"""SQLite: estado de la app (interruptores, labs, trazas, consumo, alarmas y marcador).
 
 Todas las consultas son parametrizadas. Los datos «de negocio» de los labs (expedientes,
 notas, padrón…) son ficticios y viven en memoria (labs/datos.py), no en la BD.
@@ -46,6 +46,8 @@ def inicializar(reiniciar=False):
         (Config.DATA_DIR / "publico.db").unlink(missing_ok=True)   # de versiones anteriores
     con = conectar()
     con.executescript(ESQUEMA)
+    from .gamificacion import ESQUEMA as ESQUEMA_JUEGO
+    con.executescript(ESQUEMA_JUEGO)
     con.commit()
     con.close()
 
